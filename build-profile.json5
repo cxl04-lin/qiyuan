@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\Lenovo\\.ohos\\config\\default_yian_cg1CahZenzOHOKPVdQutRdj5h6fwK8P_0Oh8ceCsO1I=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B41A19CDB2A3D0809A813AF9EF10CFB0F10C9D59EAC45DE934127E6DA6A63326AE91A5F22E6FAC0",
+          "profile": "C:\\Users\\Lenovo\\.ohos\\config\\default_yian_cg1CahZenzOHOKPVdQutRdj5h6fwK8P_0Oh8ceCsO1I=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\Lenovo\\.ohos\\config\\default_yian_cg1CahZenzOHOKPVdQutRdj5h6fwK8P_0Oh8ceCsO1I=.p12",
+          "storePassword": "0000001B69AFF0536540D964DF14A08EA50B50F315CB4E2DF14572F8F4C1C63973BB9E91553A8D39896CE2"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "26.0.0",
+        "compatibleSdkVersion": "6.0.1(21)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

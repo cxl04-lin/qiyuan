@@ -1,0 +1,53 @@
+【养气血 qixue】 8 款
+  hongzao_gouqi | 红枣枸杞茶 | 大枣、枸杞子
+  guiyuan_hongzao | 桂圆红枣茶 | 龙眼肉、大枣
+  huangqi_hongzao | 黄芪红枣茶 | 黄芪、大枣
+  dangshen_hongzao | 党参红枣茶 | 党参、大枣
+  sangshen_gouqi | 桑椹枸杞茶 | 桑椹、枸杞子
+  hongzao_shengjiang | 红枣生姜茶 | 大枣、生姜
+  o_huangqi_jupi | 黄芪橘皮饮 | 黄芪、橘皮
+  o_lianzi_baihe_zao | 莲子百合枣羹 | 莲子、百合、大枣
+【解疲累 pilao】 7 款
+  huangjing | 黄精茶 | 黄精
+  xiyangshen_gouqi | 西洋参枸杞茶 | 西洋参、枸杞子
+  dangshen_maidong | 党参麦冬茶 | 党参、麦冬
+  lingzhi_hongzao | 灵芝红枣茶 | 灵芝、大枣
+  huangqi_gouqi | 黄芪枸杞茶 | 黄芪、枸杞子
+  heye_shanzha | 荷叶山楂茶 | 荷叶、山楂
+  bohe_lvcha | 薄荷绿茶 | 薄荷、绿茶
+【睡得稳 shuimian】 4 款
+  suanzaoren_baihe | 酸枣仁百合茶 | 酸枣仁、百合
+  guiyuan_lianzi | 桂圆莲子茶 | 龙眼肉、莲子
+  baihe_lianzi | 百合莲子茶 | 百合、莲子
+  o_longyan_suanzaoren_qianshi | 龙眼枣仁芡实汤 | 龙眼肉、酸枣仁、芡实
+【脾胃好 wei】 9 款
+  jupi_puer | 橘皮普洱茶 | 橘皮、熟普洱茶
+  o_shanzha_juhua_jueming | 山楂菊花决明子茶 | 山楂、菊花、决明子
+  o_jianpi_yin | 健脾饮 | 橘皮、荷叶、山楂、麦芽
+  o_shanyao_fuling | 山药茯苓茶 | 山药、茯苓、薏苡仁、百合、大枣
+  o_shanzha_jupi | 山楂橘皮茶 | 山楂、橘皮
+  fuling_shanyao | 茯苓山药茶 | 茯苓、山药
+  jupi_shengjiang | 橘皮生姜茶 | 橘皮、生姜
+  shanzha_maiya | 山楂麦芽茶 | 山楂、麦芽
+  lianzi_qianshi | 莲子芡实茶 | 莲子、芡实
+【眼睛亮 yanmu】 4 款
+  gouqi_juhua | 枸杞菊花茶 | 枸杞子、菊花
+  o_sangye_juhua | 桑叶菊花茶 | 桑叶、菊花
+  o_gouqi_juhua_jueming | 枸杞菊花决明饮 | 枸杞子、菊花、决明子
+  juemingzi | 决明子茶 | 决明子
+【嗓子润 hou】 10 款
+  luohanguo | 罗汉果茶 | 罗汉果
+  pangdahai | 胖大海茶 | 胖大海
+  fengmi_ningmeng | 蜂蜜柠檬水 | 蜂蜜、柠檬
+  yuzhu_maidong | 玉竹麦冬茶 | 玉竹、麦冬
+  jinyinhua | 金银花茶 | 金银花
+  juhua_jinyinhua | 菊花金银花茶 | 菊花、金银花
+  shihu_maidong | 石斛麦冬茶 | 铁皮石斛、麦冬
+  baihe_xueli | 百合雪梨水 | 百合、雪梨
+  wumei | 乌梅茶 | 乌梅
+  o_jinyinhua_heye | 金银花荷叶茶 | 金银花、荷叶、菊苣、薏苡仁、甘草
+【心情好 xinqing】 2 款
+  meigui | 玫瑰花茶 | 玫瑰花
+  foshou | 佛手茶 | 佛手
+
+共 44 款

@@ -1,0 +1,31 @@
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+/.hvigor
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+
+# ===== 新增：敏感凭据与缓存（禁止上传公开仓库） =====
+**/mikey-auth.json
+**/*auth*.json
+**/*token*.json
+**/sign-config.json5
+**/*qr*.png
+**/mikey-venv/
+**/__pycache__/
+**/*.log
+**/*.png
+**/*.jpg
+**/*.mp4
+# %P% 工作缓存目录：只保留根目录脚本，其余子目录全部忽略
+/%P%/*/
+/%P%/mikey-auth.example.json
+# 系统垃圾文件
+'
+*.tmp
