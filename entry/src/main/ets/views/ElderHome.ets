@@ -1,11 +1,13 @@
-// 页1 · 老人首页(亮色版):伙伴问候 + "今日一杯"养生卡(主线,点进去是养生页)+ 用药小卡(该吃药了 / 已吃药)
-//       + 三行入口(测血压 / 吃药提醒 / 问助手)+ 家人电话。
-// 2026-12-18 起 App 以养生为主:原来通栏的用药大卡收成一张白卡,放在养生卡下面,只留一个"已吃药"小按钮。
-// 血压、心率是附加功能,收在"测血压"这一行和"健康"页里(体温这一项已去掉);紧急呼救在桌面的「紧急呼救」卡片上(底栏红钮 2026-12-18 去掉了)。
+// 页1 · 老人首页(亮色版):伙伴问候 + 用药小卡(该吃药了 / 已吃药)+ 三个按钮(测血压 / 吃药提醒 / 问助手)+ 家人电话。
+// 2026-12-18 起 App 以养生为主:原来通栏的用药大卡收成一张白卡,放在问候下面,只留一个"已吃药"小按钮。
+// 2026-12-20 用户说那三个入口(原来是三行列表)"换成三个按钮吧 好看一点":现在是并排的三个白卡按钮,图标块各是一种颜色(quickBtn)。
+// 血压、心率是附加功能,收在"测血压"这个按钮和"健康"页里(体温这一项已去掉);紧急呼救在桌面的「紧急呼救」卡片上(底栏红钮 2026-12-18 去掉了)。
 // "问小艺"入口(小艺的半屏对话)暂时没放:它引的 @kit.AgentFrameworkKit 在电脑(2in1)上没有,页面一加载就崩。
-// "颐安助手"智能体在小艺开放平台发布、填了 ID 之后,再把 views/ElderHome 和 pages/AiAssistant 对 XiaoyiEntry 的引用加回来
+// "颐养助手"智能体在小艺开放平台发布、填了 ID 之后,再把 views/ElderHome 和 pages/AiAssistant 对 XiaoyiEntry 的引用加回来
+// 2026-12-20 用户又说"首页可以有养生的东西,但 ui 设计好一点":问候下面加了一张"今日一杯"卡(views/CareToday:茶的照片 + 茶名 +
+// 适合谁,点一下进做法页),宽屏时在"今天的药"的左边。上一版(12-18 以前)是绿色渐变横幅,用户嫌难看,这次不铺底色、让照片说话
 import { router } from '@kit.ArkUI';
-import { C, fx, gMed, shCard, sr } from '../common/Theme';
+import { C, fx, gMed, shCard, shSm, sr } from '../common/Theme';
 import { Store } from '../common/Store';
 import { Contact, Dose, HealthRecord, Medication } from '../common/Model';
 import { Phone } from '../common/Phone';
@@ -13,13 +15,14 @@ import { Ic, Orb } from '../common/Ui';
 import { BoxPhoto, MedPhoto } from '../common/MedPhoto';
 import { MedPics } from '../common/MedPics';
 import { Notice } from '../common/Notice';
-import { Avatar, CircleBtn, Glow, RowItem, Sec, Tile, WhiteCard } from '../common/Kit';
+import { Avatar, CircleBtn, Glow, Sec, Tile } from '../common/Kit';
 import { Fit } from '../common/Fit';
 import { DrugDB, DrugInfo } from '../common/DrugDB';
 import { CareDB, Tea } from '../common/CareDB';
 import { CareCheck } from '../common/CareCheck';
 import { TabIx } from '../common/TabIx';
-import { DashCols, DashPage, DashPanel, Note, PadList, QPill, StatRow, sv, StatVal } from '../common/Dash';
+import { CareToday } from './CareToday';
+import { DashCols, DashPage, DashPanel, Note, StatRow, sv, StatVal } from '../common/Dash';
 
 @Component
 export struct ElderHome {
@@ -190,6 +193,71 @@ export struct ElderHome {
     Notice.toast(this.getUIContext(), tip, 2200);
   }
 
+  // ---------- 三个按钮(测血压 / 吃药提醒 / 问助手)----------
+  // 图标块的底色:薄荷 / 蜜桃 / 淡紫(雾光这一版的三种"重音",和药、助手在别处的配色一致)
+  private quickBg(tone: string): ResourceColor {
+    return tone === 'bp' ? C.TINT : (tone === 'med' ? C.ORANGE_TINT : C.AI_T);
+  }
+
+  private quickFg(tone: string): ResourceColor {
+    return tone === 'bp' ? C.PRIMARY : (tone === 'med' ? C.ORANGE_TX : C.AI_TX);
+  }
+
+  // 图标块下面那点同色的柔影:让三块颜色"浮"起来,不是贴在上面
+  private quickShadow(tone: string): string {
+    return tone === 'bp' ? 'rgba(18,150,128,0.26)' : (tone === 'med' ? 'rgba(238,122,82,0.26)' : 'rgba(123,107,242,0.26)');
+  }
+
+  // 一个按钮:磨砂玻璃卡,上面一块圆角方形的彩色图标块,下面一行字。三个并排一样宽,点整块都算
+  @Builder
+  quickBtn(icon: string, label: string, tone: string, onTap: () => void) {
+    Column({ space: fx(9) }) {
+      Row() {
+        Ic({ name: icon, sz: fx(25), color: this.quickFg(tone), sw: 2.6 })
+      }
+      .width(fx(52))
+      .height(fx(52))
+      .justifyContent(FlexAlign.Center)
+      .borderRadius(fx(17))
+      .backgroundColor(this.quickBg(tone))
+      .shadow({ radius: fx(12), color: this.quickShadow(tone), offsetY: fx(6) })
+      Text(label)
+        .fontSize(fx(16))
+        .fontWeight(FontWeight.Bold)
+        .fontColor(C.TEXT)
+        .maxLines(1)
+    }
+    .layoutWeight(1)
+    .constraintSize({ maxWidth: fx(260), minHeight: fx(104) })
+    .justifyContent(FlexAlign.Center)
+    .padding({ top: fx(14), bottom: fx(13) })
+    .borderRadius(fx(24))
+    .backgroundColor(C.CARD)
+    .border({ width: 1, color: C.GLASS_LINE })
+    .shadow(shCard())
+    .onClick(() => {
+      onTap();
+    })
+  }
+
+  // 三个按钮并排(手机首页和宽屏的"快捷入口"面板里都是它)
+  @Builder
+  quickRow() {
+    Row({ space: fx(10) }) {
+      this.quickBtn('bp', '测血压', 'bp', (): void => {
+        router.pushUrl({ url: 'pages/MeasureVitals' });
+      })
+      this.quickBtn('bell', '吃药提醒', 'med', (): void => {
+        this.remind();
+      })
+      this.quickBtn('spark', '问助手', 'ai', (): void => {
+        router.pushUrl({ url: 'pages/AiAssistant' });
+      })
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Center)
+  }
+
   // 用药小卡(次要功能,收成一张白卡):图标 / 药盒照片 + 该吃药了 / 药名 / 剂量时间忌口,右边一个"已吃药"小按钮。
   // 按钮以外的地方点一下进用药页
   @Builder
@@ -250,15 +318,17 @@ export struct ElderHome {
     .width('100%')
     .alignItems(VerticalAlign.Center)
     .padding(fx(14))
-    .borderRadius(fx(24))
-    .backgroundColor(C.CARD)
+    .borderRadius(fx(26))
+    .linearGradient({ angle: 105, colors: [[C.MED_T, 0], [C.CARD, 0.72]] })
+    .border({ width: 1, color: C.GLASS_LINE })
     .shadow(shCard())
     .onClick(() => {
       this.elderTab = TabIx.E_MED;
     })
   }
 
-  // 一位家人:有号码的显示呼叫键;没填号码的只是展示(名字变灰、没有呼叫键),排在有号码的后面
+  // 一位家人:一张独立的磨砂小卡(不再挤在同一条白卡里),右边一颗实心薄荷电话键;
+  // 没填号码的只是展示(名字变灰、没有呼叫键),排在有号码的后面
   @Builder
   personRow(p: Contact, last: boolean) {
     Row({ space: fx(12) }) {
@@ -286,9 +356,12 @@ export struct ElderHome {
       }
     }
     .width('100%')
-    .constraintSize({ minHeight: fx(62) })
-    .padding({ top: fx(10), bottom: fx(10) })
-    .border({ width: { bottom: last ? 0 : 0.8 }, color: { bottom: C.LINE } })
+    .constraintSize({ minHeight: fx(64) })
+    .padding({ left: fx(12), right: fx(12), top: fx(10), bottom: fx(10) })
+    .borderRadius(fx(22))
+    .backgroundColor(C.CARD)
+    .border({ width: 1, color: C.GLASS_LINE })
+    .shadow(shSm())
     .onClick(() => {
       // 有号码:拉起系统通话;没填号码的只是展示,点一下说明原因
       this.callContact(p);
@@ -308,14 +381,14 @@ export struct ElderHome {
     .backgroundColor(C.BG)
   }
 
-  // 手机竖屏:伙伴问候 + 用药小卡 + 三个入口 + 家人电话。(2026-12-18 晚"今日一杯"的绿色大卡从首页拿掉了,用户嫌难看,挪到养生页)
+  // 手机竖屏:伙伴问候 + 今日一杯(养生)+ 用药小卡 + 三个按钮 + 家人电话
   @Builder
   phoneBody() {
     Stack() {
       Glow()
       Scroll() {
         Column({ space: fx(14) }) {
-          // 伙伴 + 问候:点一下进颐安助手
+          // 伙伴 + 问候:点一下进颐养助手
           Row({ space: fx(12) }) {
             Orb({ sz: fx(48) })
             Column({ space: fx(2) }) {
@@ -339,33 +412,21 @@ export struct ElderHome {
             router.pushUrl({ url: 'pages/AiAssistant' });
           })
 
+          // 今日一杯(养生,主线):茶的照片 + 茶名 + 适合谁,点一下进做法页
+          CareToday({ kind: 'phone' })
+
           this.medHero()
 
-          // 三个安静的入口:测血压 / 吃药提醒 / 问助手
-          WhiteCard({ list: true }) {
-            RowItem({
-              icon: 'bp', title: '测血压', sub: '量完后把血压计上的数字记进来', onTap: () => {
-                router.pushUrl({ url: 'pages/MeasureVitals' });
-              }
-            })
-            RowItem({
-              icon: 'bell', title: '吃药提醒', sub: '念出现在该吃的药', onTap: () => {
-                this.remind();
-              }
-            })
-            RowItem({
-              icon: 'spark', title: '问助手', sub: '哪里不舒服、药怎么吃，都可以问', last: true, onTap: () => {
-                router.pushUrl({ url: 'pages/AiAssistant' });
-              }
-            })
-          }
+          // 三个按钮:测血压 / 吃药提醒 / 问助手
+          this.quickRow()
 
           Sec({ text: '家人' })
-          WhiteCard({ list: true }) {
+          Column({ space: fx(10) }) {
             ForEach(Store.sortedContacts(this.contacts), (p: Contact, idx: number) => {
               this.personRow(p, idx === Store.sortedContacts(this.contacts).length - 1)
             }, (p: Contact, idx: number) => `${idx}-${p.relation}-${p.name}-${p.phone}`)
           }
+          .width('100%')
         }
         .width('100%')
         .padding({ left: fx(16), right: fx(16), top: fx(10), bottom: fx(6) })
@@ -380,7 +441,7 @@ export struct ElderHome {
   }
 
   // ---------------- 宽屏(平板 / 电脑):看板版式 ----------------
-  // 页头(问候 + 快捷入口)、一排数据卡、左"今天的药"右三个入口、最下面"家人"。数字都从订阅着的 meds / records / contacts 现算
+  // 页头(问候)、一排数据卡、[今日一杯 | 今天的药]、[家人 | 快捷入口]。数字都从订阅着的 meds / records / contacts 现算
   private wide(): boolean {
     return this.areaW >= Fit.BREAK_MD;
   }
@@ -475,34 +536,14 @@ export struct ElderHome {
   }
 
   @Builder
-  wideHead() {
-    Row({ space: fx(8) }) {
-      QPill({
-        label: '测血压', icon: 'bp', onTap: () => {
-          router.pushUrl({ url: 'pages/MeasureVitals' });
-        }
-      })
-      QPill({
-        label: '吃药提醒', icon: 'bell', onTap: () => {
-          this.remind();
-        }
-      })
-      QPill({
-        label: '问助手', icon: 'spark', onTap: () => {
-          router.pushUrl({ url: 'pages/AiAssistant' });
-        }
-      })
-    }
-    .alignItems(VerticalAlign.Center)
-  }
-
-  @Builder
   wideBody() {
     DashPage({
       title: Store.greeting(this.elderName),
       sub: this.subLine(),
       avatar: this.elderName.substring(0, 1),
-      right: (): void => { this.wideHead(); },
+      // 页头右侧不放东西:三个入口已经是下面"快捷入口"面板里的按钮了,页头再放一排就重复了
+      right: (): void => {
+      },
       content: (): void => { this.wideMain(); }
     })
   }
@@ -514,7 +555,16 @@ export struct ElderHome {
         this.onStat(idx);
       }
     })
-    DashCols({ ratio: 2, equal: true, left: (): void => { this.wideLeft(); }, right: (): void => { this.wideRight(); } })
+    // 第一行:左"今日一杯"(养生,主线)| 右"今天的药"。两栏一样宽,矮的一栏由 DashCols(equal: true) 把底边补齐
+    DashCols({ ratio: 1, equal: true, left: (): void => { this.wideToday(); }, right: (): void => { this.wideLeft(); } })
+    // 第二行:家人(左,2/3)| 快捷入口(右,1/3)。两块的高度差不多
+    DashCols({ ratio: 2, equal: true, left: (): void => { this.wideFamily(); }, right: (): void => { this.wideQuick(); } })
+  }
+
+  // 第一行左栏:今日一杯。大卡 = 照片 336 + 茶名 / 功效 / 适合谁 / 材料 + "看做法"(views/CareToday)
+  @Builder
+  wideToday() {
+    CareToday({ kind: 'wide' })
   }
 
   // 左栏:用药小卡 + 今天每一顿(时间 · 药 · 吃了没)
@@ -581,40 +631,13 @@ export struct ElderHome {
     })
   }
 
-  // 右栏:家人 + 快捷入口两块面板上下摞。左栏"今天的药"比较高,两块摞起来高度和它差不多;还矮的话由 DashCols(equal: true)
-  // 把最后那张面板的底边补到和左栏对齐(2026-12-18 用户说电脑上不整齐)。
-  // 2026-12-18 晚之前这一栏上面还有一条"今日一杯"的绿色横幅,用户嫌难看,挪到养生页去了(views/CareHero)
+  // 第二行右栏:快捷入口(三个按钮并排)。它比左边的"家人"高一点,矮的那一栏由 DashCols(equal: true) 把底边补齐
   @Builder
-  wideRight() {
-    Column({ space: fx(14) }) {
-      this.wideFamily()
-      DashPanel({
-        title: '快捷入口', pad: 0,
-        content: (): void => { this.wideEntries(); }
-      })
-    }
-    .width('100%')
-  }
-
-  @Builder
-  wideEntries() {
-    PadList() {
-      RowItem({
-        icon: 'bp', title: '测血压', sub: '量完后把血压计上的数字记进来', onTap: () => {
-          router.pushUrl({ url: 'pages/MeasureVitals' });
-        }
-      })
-      RowItem({
-        icon: 'bell', title: '吃药提醒', sub: '念出现在该吃的药', onTap: () => {
-          this.remind();
-        }
-      })
-      RowItem({
-        icon: 'spark', title: '问助手', sub: '哪里不舒服、药怎么吃，都可以问', last: true, onTap: () => {
-          router.pushUrl({ url: 'pages/AiAssistant' });
-        }
-      })
-    }
+  wideQuick() {
+    DashPanel({
+      title: '快捷入口', pad: 18,
+      content: (): void => { this.quickRow(); }
+    })
   }
 
   // 整行:家人,一人一张卡(有号码的带呼叫键)
@@ -671,6 +694,8 @@ export struct ElderHome {
       }
     }
     .layoutWeight(1)
+    // 高一点:和旁边"快捷入口"的按钮一样高,这一行两栏的底边本来就齐,不用靠 DashCols 往下补一块空白
+    .constraintSize({ minHeight: fx(98) })
     .padding({ left: fx(14), right: fx(12), top: fx(12), bottom: fx(12) })
     .borderRadius(fx(18))
     .backgroundColor(C.BG)

@@ -1,5 +1,7 @@
 // 全局主题:配色 + 适老字号体系(老人模式整体放大,家人模式常规)
-// 亮色版:白卡片 + 天空蓝品牌色,页面底色是很淡的品牌色。
+// 2026-12-20 晚换成"雾光"材质(design-preview 里的 E5):薄荷主色 #12A88E + 米白底 #FAF7F2 +
+// 半透明的磨砂白卡(配 1px 白高光边和很淡的绿影),页面顶上两团柔光(薄荷 / 蜜桃)。
+// 卡片本身带透明度,压在柔光上会透出来,所以底色、光晕、阴影三样要一起看,别只改一样。
 // 指标色(心率红 / 血压蓝 / 体温橙 / 用药绿 / 助手紫 / 求助红)只用在主卡、主数字和主按钮上;
 // 列表里的图标块统一用品牌浅色,一屏里不会五颜六色。
 // 配色的数值只在资源里出现一次,深浅两套:
@@ -10,9 +12,9 @@
 // 不能拼字符串、不能用 .length 判空、不能存进 string 类型的变量。
 import { Fit } from './FitScale';
 export class C {
-  static get PRIMARY(): Resource { return $r('app.color.primary'); }          // 主色 天空蓝(按钮/选中/图表主线)
-  static get PRIMARY_LT(): Resource { return $r('app.color.primary_lt'); }    // 浅一档的蓝(渐变的亮端)
-  static get PRIMARY_DK(): Resource { return $r('app.color.primary_dk'); }    // 深一档的蓝(主色文字;深色模式里是浅蓝字)
+  static get PRIMARY(): Resource { return $r('app.color.primary'); }          // 主色 薄荷(按钮/选中/图表主线)
+  static get PRIMARY_LT(): Resource { return $r('app.color.primary_lt'); }    // 浅一档的薄荷(渐变的亮端)
+  static get PRIMARY_DK(): Resource { return $r('app.color.primary_dk'); }    // 深一档的薄荷(主色文字;深色模式里是浅薄荷字)
   static get ACCENT(): Resource { return $r('app.color.accent'); }            // 次级强调(演示按钮/关注级操作)
   static get DANGER(): Resource { return $r('app.color.danger'); }            // 紧急(求助红)
   static get DANGER_DK(): Resource { return $r('app.color.danger_dk'); }      // 求助红渐变的深端
@@ -25,6 +27,10 @@ export class C {
   static get TINT(): Resource { return $r('app.color.tint'); }                // 主色浅底
   static get TINT_LINE(): Resource { return $r('app.color.tint_line'); }      // 浅底描边
   static get LINE(): Resource { return $r('app.color.line'); }
+  // 磨砂玻璃卡上沿那道 1px 高光边:亮色模式下是"更白一点的描边",深色模式下是很淡的白线
+  static get GLASS_LINE(): Resource { return $r('app.color.glass_line'); }
+  // 底部页签栏的底:比卡片更不透(内容会从底下滚过去,72% 的白会看到字影),但要留一点透出的感觉
+  static get BAR(): Resource { return $r('app.color.bar'); }
   static get ORANGE_TINT(): Resource { return $r('app.color.orange_tint'); }  // 需要留意:浅底
   static get RED_TINT(): Resource { return $r('app.color.red_tint'); }        // 紧急:浅底
   static get ORANGE_TX(): Resource { return $r('app.color.orange_tx'); }      // 需要留意:文字
@@ -83,9 +89,9 @@ export function sr(elder: number, family: number): number {
   return fx(role === 'elder' ? elder : family);
 }
 
-// 通用卡片圆角/内边距(亮色版:更大的圆角,按钮是胶囊)
+// 通用卡片圆角/内边距(雾光:主卡 26 的大圆角,按钮是胶囊)
 export class Dim {
-  static readonly CARD_R: number = 24;
+  static readonly CARD_R: number = 26;
   static readonly BTN_R: number = 999;
   static readonly PAGE_PAD: number = 16;
   static readonly CARD_PAD: number = 16;
@@ -93,12 +99,14 @@ export class Dim {
 
 // ---------------- 渐变(角度 135°:左上亮、右下深) ----------------
 // 品牌色 / 用药绿 / 心率红 / 求助红这几组渐变两种模式通用(饱和色压在深色底上照样好看)
+// 品牌 = 薄荷渐变:亮端偏青、深端偏墨绿,压在米白底上有"雾里透光"的味道
 export function gBrand(): LinearGradientOptions {
-  return { angle: 135, colors: [['#4F9BFF', 0], ['#2A66F4', 1]] };
+  return { angle: 135, colors: [['#3FCFB0', 0], ['#0B8C74', 1]] };
 }
 
+// 用药绿(和品牌同一个薄荷家族,只是深一档:该吃药的那顿、打卡按钮用它)
 export function gMed(): LinearGradientOptions {
-  return { angle: 135, colors: [['#1CC793', 0], ['#079D6B', 1]] };
+  return { angle: 135, colors: [['#22BF9E', 0], ['#068069', 1]] };
 }
 
 export function gHeart(): LinearGradientOptions {
@@ -119,15 +127,15 @@ export function gSoft(): LinearGradientOptions {
   return { angle: 135, colors: [[$r('app.color.soft_a'), 0], [$r('app.color.soft_b'), 1]] };
 }
 
-// 伙伴形象的渐变
+// 伙伴形象的渐变(薄荷:和品牌色同一个调子)
 export function gBuddy(): LinearGradientOptions {
-  return { angle: 135, colors: [['#D6E6FF', 0], ['#6D9BFF', 0.55], ['#3D6FF5', 1]] };
+  return { angle: 135, colors: [['#BFF3E6', 0], ['#4FD3B4', 0.55], ['#12A88E', 1]] };
 }
 
-// ---------------- 阴影:统一是中性的淡影,不跟着颜色发彩光 ----------------
+// ---------------- 阴影:统一是很淡的绿影,不跟着颜色发彩光 ----------------
 // 深色底上阴影看不出来,还容易发灰:深色模式里这几种影是全透明的(见资源里的 shadow_*)
 export function shCard(): ShadowOptions {
-  return { radius: fx(20), color: $r('app.color.shadow_card'), offsetY: fx(6) };
+  return { radius: fx(22), color: $r('app.color.shadow_card'), offsetY: fx(8) };
 }
 
 export function shSm(): ShadowOptions {

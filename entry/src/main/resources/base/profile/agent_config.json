@@ -2,7 +2,7 @@
   "agentCards": [
     {
       "agentId": "yian_assistant",
-      "name": "颐安助手",
+      "name": "颐养助手",
       "description": "居家养老与用药助手：提醒并记录老人服药、记录血压脉率、查看健康情况、联系家人。可以直接说“我吃过药了”“记血压 136 84”“给女儿打电话”“血压高要注意什么”。数据只在本机处理。",
       "version": "1.0.0",
       "iconUrl": "https://example.com/yian-assistant.png",
@@ -72,7 +72,7 @@
           ]
         }
       ],
-      "extension": "{\"introduction\":\"您好，我是颐安助手。吃药、量血压、给家人打电话，您直接说就行。\",\"protocolVersion\":\"1.0\"}",
+      "extension": "{\"introduction\":\"您好，我是颐养助手。吃药、量血压、给家人打电话，您直接说就行。\",\"protocolVersion\":\"1.0\"}",
       "appInfo": {
         "bundleName": "com.yian.saiti",
         "moduleName": "entry",

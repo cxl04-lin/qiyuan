@@ -7,7 +7,7 @@
 // 多端:窗口够宽(≥ 600vp:折叠屏展开 / 平板 / 电脑窗口)时,导航挪到左边一栏(common/Dash 的 SideNav),
 // 内容区铺满、各页走自己的大屏版式;手机竖屏还是底部胶囊栏 + 单栏卡片。断点见 common/FitScale
 import { router } from '@kit.ArkUI';
-import { C, fx } from '../common/Theme';
+import { C, fx, shNone } from '../common/Theme';
 import { Store } from '../common/Store';
 import { CmdMessage } from '../common/Model';
 import { Notice } from '../common/Notice';
@@ -22,6 +22,7 @@ import { SettingsView } from '../views/SettingsView';
 import { Fit, FitFrame } from '../common/Fit';
 import { NavItem, SideNav } from '../common/Dash';
 import { GlowTop, watchSysTop } from '../common/Kit';
+import { Appearance } from '../common/Appearance';
 
 // 左侧边栏的导航项(宽屏时用)。加页签要改三处:这里加一行、下面 Tabs 里加一个 TabContent、底栏 tabBar 里加一格(手机版和宽屏的顺序一致)
 export const NAV_ITEMS: NavItem[] = [
@@ -70,7 +71,11 @@ struct ElderMain {
 
   aboutToAppear(): void {
     Store.init();
+    // 老人端固定浅色(2026-12-20 用户要求):不管设置里存的是哪档、系统是不是深色,老人端的主页面都是浅色
+    Appearance.setElderLook(true);
     Notice.attach(this.getUIContext());
+    // 这一页在宽屏时左边有侧边导航:提醒横幅要让开它(见 Notice.setSideNav)
+    Notice.setSideNav(true);
     // 量一下状态栏的高度:页签页顶上的光晕要补到状态栏下面(见下面的 GlowTop)
     watchSysTop(this.getUIContext());
     // 老人端:用药提醒横幅弹出时同步语音播报
@@ -103,16 +108,22 @@ struct ElderMain {
   // 两台真机:回到这个页面、从后台回到前台时再对齐一次(退到后台期间收不到家人端的推送)
   onPageShow(): void {
     Store.alignWithFamily();
+    Notice.setSideNav(true);
   }
 
-  // 切到别的页面(底栏换了页签,或者跳进了二级页)就把正在念的语音提醒停掉(2026-12-18 用户要求:切到其他页面取消语音提醒)。
-  // 顶部的消息条不动,还是往上滑才消失
+  // 切到别的页面(底栏 / 侧边导航换了页签,或者跳进了二级页):
+  //   ① 正在念的语音提醒立刻停掉(2026-12-18 用户要求:切到其他页面取消语音提醒;2026-12-20 又说"立刻停止,不要延迟");
+  //   ② 顶上的"用药提醒"横幅收起(2026-12-20 用户要求:吃药提醒不要挡着点其他页面)—— 它已经进了系统通知中心,
+  //      首页的吃药卡上也看得到;紧急告警、来电这些横幅不动,还是往上滑才消失
   onTabChange(): void {
     SpeechPlayer.stop();
+    Notice.dismissReminders();
   }
 
   onPageHide(): void {
     SpeechPlayer.stop();
+    Notice.dismissReminders();
+    Notice.setSideNav(false);
   }
 
   onMqttChange(): void {
@@ -161,33 +172,39 @@ struct ElderMain {
   }
 
   aboutToDisappear(): void {
+    Notice.setSideNav(false);
     if (this.alignTimer >= 0) {
       clearInterval(this.alignTimer);
       this.alignTimer = -1;
     }
   }
 
-  // 底栏里的一格:选中的页签整块是品牌浅底(圆角 18)
+  // 底栏里的一格:选中的页签是一块实心的薄荷胶囊,图标和字都翻白(一整屏里最"重"的一块)
   @Builder
   tabItem(icon: string, label: string, idx: number) {
     Column({ space: fx(4) }) {
-      Ic({ name: icon, sz: fx(23), color: this.elderTab === idx ? C.PRIMARY_DK : C.MUTED, sw: 2.2 })
+      Ic({ name: icon, sz: fx(23), color: this.elderTab === idx ? C.WHITE : C.MUTED, sw: 2.2 })
       Text(label)
         .fontSize(fx(14))
         .fontWeight(FontWeight.Bold)
-        .fontColor(this.elderTab === idx ? C.PRIMARY_DK : C.MUTED)
+        .fontColor(this.elderTab === idx ? C.WHITE : C.MUTED)
+        .maxLines(1)
     }
     .layoutWeight(1)
     .height(fx(58))
     .justifyContent(FlexAlign.Center)
-    .borderRadius(fx(18))
-    .backgroundColor(this.elderTab === idx ? C.TINT : Color.Transparent)
+    .borderRadius(fx(19))
+    .backgroundColor(this.elderTab === idx ? C.PRIMARY : Color.Transparent)
+    .shadow(this.elderTab === idx ? {
+      radius: fx(14), color: 'rgba(18,150,128,0.30)', offsetY: fx(5)
+    } : shNone())
     .onClick(() => {
       this.elderTab = idx;
     })
   }
 
-  // 底栏:贴在屏幕最下面的白色胶囊,5 个页签均匀排开(2026-12-18 用户要求去掉中间的紧急呼叫钮、整条放到最底部)。
+  // 底栏:贴在屏幕最下面的磨砂胶囊(半透明白 + 1px 白高光边),5 个页签均匀排开
+  // (2026-12-18 用户要求去掉中间的紧急呼叫钮、整条放到最底部)。
   // 胶囊底下留 barGap 那一点(让开手势条);外层 Stack 是底对齐的,所以这条胶囊一直贴在屏幕底部
   @Builder
   tabBar() {
@@ -202,9 +219,10 @@ struct ElderMain {
       .width('100%')
       .height(fx(BAR_PILL))
       .padding(fx(6))
-      .borderRadius(fx(24))
-      .backgroundColor(C.CARD)
-      .shadow({ radius: fx(26), color: 'rgba(40,70,140,0.12)', offsetY: fx(8) })
+      .borderRadius(fx(26))
+      .backgroundColor(C.BAR)
+      .border({ width: 1, color: C.GLASS_LINE })
+      .shadow({ radius: fx(26), color: 'rgba(20,80,68,0.12)', offsetY: fx(8) })
     }
     .width('100%')
     .padding({ left: fx(12), right: fx(12) })

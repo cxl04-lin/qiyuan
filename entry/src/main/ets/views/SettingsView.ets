@@ -1,8 +1,10 @@
 // 页9 · 我的 / 设置(亮色版,按角色差异化):
-//   - 老人端:个人资料 + 只读的紧急联系人(点一下呼叫)+ 设置(血压预警标准、语音提醒、外观、关于)+ 需确认的模式切换;
+//   - 老人端:个人资料 + 只读的紧急联系人(点一下呼叫)+ 设置(血压预警标准、语音提醒、关于)+ 需确认的模式切换;
 //     呼救记录、家人手机在不在线这两项老人端不显示(2026-12-17 用户要求);
+//     2026-12-20 用户要求:老人端不显示"外观"(老人端固定浅色,见 common/Appearance)和"药品与忌口库";
 //     消息通知、退出登录 / 切换账号不放在这里,统一交给家人在家人端设置
-//   - 家人端:完整远程配置权限(守护老人添加 / 切换 / 解绑 + 紧急联系人增改 + 告警阈值 + 监测参数 + 切换身份 / 账号)
+//   - 家人端:完整远程配置权限(守护老人添加 / 切换 / 解绑 + 紧急联系人增改 + 告警阈值 + 监测参数 + 切换身份 / 账号);
+//     2026-12-20 用户要求去掉"后台提醒"那一行
 // 已移除不合理的"API Key"配置项。
 import { router } from '@kit.ArkUI';
 import { C, Dim, fs, fx, shSm, sr } from '../common/Theme';
@@ -187,7 +189,7 @@ export struct SettingsView {
       this.ipDialog = true;
       return;
     }
-    Notice.toast(this.getUIContext(), `颐安守护 v1.0 · 守护${Store.elderName()}`);
+    Notice.toast(this.getUIContext(), `颐养四季 v1.0 · 陪着${Store.elderName()}`);
   }
 
   // 联调弹层里的状态行:本机 MQTT broker 在不在监听、开发板接上了没、手机在热点里的地址
@@ -252,9 +254,14 @@ export struct SettingsView {
   }
 
   // ---------- 语音提醒 / 外观 / 对方手机 ----------
+  // "老人手机"在不在:得是当前查看的这位老人自己的手机(绑了几位老人时,另一位老人的手机在线不算到这位头上,见 Presence.onlineFor)
+  private elderOnline(): boolean {
+    return this.peerOnline && Presence.onlineFor(Store.elderName());
+  }
+
   // 对方手机那一行的副标题:这次运行里见过它,就写最后在线是几点
   private peerSub(): string {
-    if (this.peerOnline) {
+    if (this.elderOnline()) {
       return '和这台手机连着，提醒马上能送到';
     }
     if (this.peerLast.length > 0) {
@@ -362,7 +369,9 @@ export struct SettingsView {
     }
   }
 
-  // 设置的四行(手机的白卡里、宽屏的面板里共用)
+  // 设置的三行(手机的白卡里、宽屏的面板里共用):血压预警标准、语音提醒、关于。
+  // 2026-12-20 用户要求:老人端固定浅色、不要变来变去,所以不放"外观"这一行(家人端的"我的"里还有);
+  // "药品与忌口库"也不在老人端显示(家人端的"我的"里还有)
   @Builder
   elderSettingList() {
     RowItem({ icon: 'activity', title: '血压预警标准', sub: this.thText(), chevron: false }) {
@@ -376,19 +385,9 @@ export struct SettingsView {
     }) {
       St({ text: this.voiceOn ? '已开启' : '已关闭', kind: this.voiceOn ? 'ok' : 'muted' })
     }
-    // 外观:跟随系统 / 浅色 / 深色,随时切换
-    RowItem({ icon: 'moon', title: '外观', sub: '随时切换', chevron: false }) {
-      ModeSeg({ value: this.colorMode })
-    }
     RowItem({
-      icon: 'info', title: '关于颐安守护', sub: 'v1.0', onTap: () => {
+      icon: 'info', title: '关于颐养四季', sub: 'v1.0', last: true, onTap: () => {
         this.handleAboutTap();
-      }
-    })
-    // 药品与忌口库:多少种药、多少条忌口、存在哪(本机关系型数据库)。点一下进忌口页
-    RowItem({
-      icon: 'search', title: '药品与忌口库', sub: DrugRepo.infoShort(), last: true, onTap: () => {
-        router.pushUrl({ url: 'pages/DietPage' });
       }
     })
   }
@@ -693,7 +692,8 @@ export struct SettingsView {
       })
   }
 
-  // 设置的各行:告警阈值、消息通知、后台提醒、外观、老人手机、身份、关于、药品与忌口库(共用)
+  // 设置的各行:告警阈值、消息通知、外观、老人手机、身份、关于、药品与忌口库(共用)。
+  // 2026-12-20 用户要求去掉"后台提醒"那一行(原来是一条说明:老人手机退到后台时发的提醒要等老人打开 App 才收得到)
   @Builder
   familySettingList() {
       // 告警阈值(血压判定标准)
@@ -710,21 +710,14 @@ export struct SettingsView {
         St({ text: Notice.authorized() ? '已开启' : '未开启', kind: Notice.authorized() ? 'ok' : 'warn' })
       }
 
-      // 鸿蒙的规矩:应用退到后台一小会儿就被系统暂停(靠静音音频流硬撑的"保活"也会被认出来照样冻结,
-      // 所以没做)。这里如实告诉家人:老人不开着颐安时,提醒要等老人打开才收得到
-      RowItem({
-        icon: 'shield', title: '后台提醒',
-        sub: '老人手机退到后台一小会儿会被系统暂停，那时发的提醒要等老人打开颐安才收得到', chevron: false
-      })
-
-      // 外观:跟随系统 / 浅色 / 深色,随时切换
+      // 外观:跟随系统 / 浅色 / 深色,随时切换(只有家人端有:老人端固定浅色)
       RowItem({ icon: 'moon', title: '外观', sub: '随时切换', chevron: false }) {
         ModeSeg({ value: this.colorMode })
       }
 
       // 老人手机在不在(心跳报上来的真实状态):离线时发出去的提醒可能收不到
       RowItem({ icon: 'wifi', title: '老人手机', sub: this.peerSub(), chevron: false }) {
-        St({ text: this.peerOnline ? '在线' : '离线', kind: this.peerOnline ? 'ok' : 'muted' })
+        St({ text: this.elderOnline() ? '在线' : '离线', kind: this.elderOnline() ? 'ok' : 'muted' })
       }
 
       RowItem({
@@ -733,7 +726,7 @@ export struct SettingsView {
         }
       })
       RowItem({
-        icon: 'info', title: '关于颐安守护', sub: 'v1.0', chevron: false, onTap: () => {
+        icon: 'info', title: '关于颐养四季', sub: 'v1.0', chevron: false, onTap: () => {
           this.handleAboutTap();
         }
       })
@@ -1044,7 +1037,7 @@ export struct SettingsView {
         }
       }
 
-      // 现场联调地址配置弹层(连点5次关于颐安唤起,换 WiFi 免重编):
+      // 现场联调地址配置弹层(连点5次关于颐养四季唤起,换 WiFi 免重编):
       // 后台地址(电脑)和 MQTT 中转地址分开配;MQTT 默认 127.0.0.1 = 手机自己当中转站
       if (this.ipDialog) {
         Mask({

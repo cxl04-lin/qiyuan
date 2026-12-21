@@ -65,7 +65,7 @@ function smoothPath(pts: Pt[]): string {
   return d;
 }
 
-// ---------- 页面顶部的两团彩色光晕 ----------
+// ---------- 页面顶部的两团柔光(雾光:薄荷在左上、蜜桃在右上) ----------
 // 放在页面根 Stack 的第一层,铺在卡片下面;不响应点击。
 // 自己钉在页面左上角:根 Stack 不写对齐方式时默认居中,这层只有 220 高,会被摆到页面中间去
 @Component
@@ -76,20 +76,20 @@ export struct Glow {
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       Column()
-        .width(fx(360))
-        .height(fx(360))
+        .width(fx(430))
+        .height(fx(430))
         .borderRadius(999)
-        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[this.c1, 0], [this.c1, 0.5], [$r('app.color.glow_end'), 1]] })
-        .position({ x: fx(-166), y: fx(-161) })
+        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[this.c1, 0], [this.c1, 0.45], [$r('app.color.glow_end'), 1]] })
+        .position({ x: fx(-200), y: fx(-205) })
       Column()
-        .width(fx(330))
-        .height(fx(330))
+        .width(fx(390))
+        .height(fx(390))
         .borderRadius(999)
-        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[this.c2, 0], [this.c2, 0.5], ['rgba(255,176,196,0)', 1]] })
-        .position({ x: fx(219), y: fx(-178) })
+        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[this.c2, 0], [this.c2, 0.45], ['rgba(255,176,196,0)', 1]] })
+        .position({ x: fx(225), y: fx(-215) })
     }
     .width('100%')
-    .height(fx(220))
+    .height(fx(260))
     .position({ x: 0, y: 0 })
     .hitTestBehavior(HitTestMode.None)
   }
@@ -145,17 +145,17 @@ export struct GlowTop {
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       Column()
-        .width(fx(360))
-        .height(fx(360))
+        .width(fx(430))
+        .height(fx(430))
         .borderRadius(999)
-        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[$r('app.color.glow_blue'), 0], [$r('app.color.glow_blue'), 0.5], [$r('app.color.glow_end'), 1]] })
-        .position({ x: fx(-166), y: this.sysTop + fx(-161) })
+        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[$r('app.color.glow_blue'), 0], [$r('app.color.glow_blue'), 0.45], [$r('app.color.glow_end'), 1]] })
+        .position({ x: fx(-200), y: this.sysTop + fx(-205) })
       Column()
-        .width(fx(330))
-        .height(fx(330))
+        .width(fx(390))
+        .height(fx(390))
         .borderRadius(999)
-        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[$r('app.color.glow_pink'), 0], [$r('app.color.glow_pink'), 0.5], ['rgba(255,176,196,0)', 1]] })
-        .position({ x: fx(219), y: this.sysTop + fx(-178) })
+        .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[$r('app.color.glow_pink'), 0], [$r('app.color.glow_pink'), 0.45], ['rgba(255,176,196,0)', 1]] })
+        .position({ x: fx(225), y: this.sysTop + fx(-215) })
     }
     .width('100%')
     .height(this.sysTop)
@@ -165,8 +165,9 @@ export struct GlowTop {
   }
 }
 
-// ---------- 白卡片 ----------
-// 默认是白底 + 淡影;list = 列表卡(上下内边距 4);soft = 品牌色很淡的渐变底;
+// ---------- 磨砂玻璃卡 ----------
+// 默认是"雾光"那种半透明白卡(72% 白 + 1px 白高光边 + 很淡的绿影),压在页面顶上的柔光上会透出一点底色;
+// list = 列表卡(上下内边距 4);soft = 品牌色很淡的渐变底;
 // wash = 从这种浅色渐变到白的“提示”底(该吃药了、待处理);flat = 不要阴影(弹层里的卡)
 @Component
 export struct WhiteCard {
@@ -217,8 +218,9 @@ export struct WhiteCard {
       top: this.padV(),
       bottom: this.padV()
     })
-    .borderRadius(fx(24))
+    .borderRadius(fx(26))
     .linearGradient(this.bg())
+    .border({ width: 1, color: C.GLASS_LINE })
     .shadow(this.flat ? shNone() : shCard())
   }
 }
@@ -292,18 +294,22 @@ export struct Avatar {
   }
 
   private bg(): LinearGradientOptions {
-    if (this.kind === 'brand') {
-      return gBrand();
+    // 默认(家人、老人、个人资料里的头像)统一是薄荷渐变 + 白字:一屏里最"实"的那个小圆点
+    if (this.kind === 'sos' || this.kind === 'heart') {
+      const solid: ResourceColor = this.kind === 'sos' ? C.SOS_T : C.HEART_T;
+      return { angle: 180, colors: [[solid, 0], [solid, 1]] };
     }
-    const solid: ResourceColor = this.kind === 'sos' ? C.SOS_T : (this.kind === 'heart' ? C.HEART_T : C.AVATAR_BG);
-    return { angle: 180, colors: [[solid, 0], [solid, 1]] };
+    return gBrand();
   }
 
   private fg(): ResourceColor {
-    if (this.kind === 'brand') {
-      return C.WHITE;
+    if (this.kind === 'sos') {
+      return C.SOS;
     }
-    return this.kind === 'sos' ? C.SOS : (this.kind === 'heart' ? C.HEART_TX : C.TEXT);
+    if (this.kind === 'heart') {
+      return C.HEART_TX;
+    }
+    return C.WHITE;
   }
 
   build() {
@@ -327,10 +333,11 @@ export struct Avatar {
 }
 
 // ---------- 圆钮:打电话、朗读这类只有一个图标的动作 ----------
+// 默认是实心薄荷 + 白色图标(家人行右边那个电话键);sos = 求助浅底;white = 白底带影
 @Component
 export struct CircleBtn {
   @Prop icon: string = 'phone';
-  @Prop kind: string = 'brand';    // brand(品牌浅底) / sos / white(白底带影)
+  @Prop kind: string = 'brand';    // brand(实心薄荷) / sos / white(白底带影)
   @Prop d: number = 0;
   onTap: () => void = (): void => {
   };
@@ -344,7 +351,7 @@ export struct CircleBtn {
       Ic({
         name: this.icon,
         sz: this.diam() * 0.48,
-        color: this.kind === 'sos' ? C.SOS : (this.kind === 'white' ? C.TEXT : C.PRIMARY_DK),
+        color: this.kind === 'sos' ? C.SOS : (this.kind === 'white' ? C.TEXT : C.WHITE),
         sw: 2.2
       })
     }
@@ -352,8 +359,10 @@ export struct CircleBtn {
     .height(this.diam())
     .justifyContent(FlexAlign.Center)
     .borderRadius(999)
-    .backgroundColor(this.kind === 'sos' ? C.SOS_T : (this.kind === 'white' ? C.RAISED : C.TINT))
-    .shadow(this.kind === 'white' ? shSm() : shNone())
+    .backgroundColor(this.kind === 'sos' ? C.SOS_T : (this.kind === 'white' ? C.RAISED : C.PRIMARY))
+    .shadow(this.kind === 'white' ? shSm() : {
+      radius: fx(12), color: 'rgba(18,150,128,0.28)', offsetY: fx(5)
+    })
     .flexShrink(0)
     .onClick(() => {
       this.onTap();
@@ -395,11 +404,14 @@ export struct Pill {
   }
 
   private sh(): ShadowOptions {
-    if (this.kind === 'brand' || this.kind === 'sos') {
-      return { radius: fx(16), color: 'rgba(30,60,140,0.18)', offsetY: fx(6) };
+    if (this.kind === 'brand') {
+      return { radius: fx(16), color: 'rgba(18,150,128,0.28)', offsetY: fx(6) };
+    }
+    if (this.kind === 'sos') {
+      return { radius: fx(16), color: 'rgba(200,40,40,0.22)', offsetY: fx(6) };
     }
     if (this.kind === 'med') {
-      return { radius: fx(12), color: 'rgba(16,185,129,0.24)', offsetY: fx(4) };
+      return { radius: fx(12), color: 'rgba(6,128,105,0.26)', offsetY: fx(4) };
     }
     return shNone();
   }

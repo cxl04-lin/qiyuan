@@ -1,5 +1,8 @@
+# ===== DevEco Studio / hvigor 自动生成的东西 =====
 /node_modules
+**/node_modules
 /oh_modules
+**/oh_modules
 /local.properties
 /.idea
 **/build
@@ -11,21 +14,50 @@
 **/.test
 /.appanalyzer
 
-# ===== 新增：敏感凭据与缓存（禁止上传公开仓库） =====
-**/mikey-auth.json
-**/*auth*.json
-**/*token*.json
-**/sign-config.json5
-**/*qr*.png
-**/mikey-venv/
-**/__pycache__/
-**/*.log
-**/*.png
-**/*.jpg
-**/*.mp4
-# %P% 工作缓存目录：只保留根目录脚本，其余子目录全部忽略
-/%P%/*/
-/%P%/mikey-auth.example.json
-# 系统垃圾文件
-'
-*.tmp
+# ===== 签名材料:本机的调试证书和口令,不进仓库 =====
+# (换一台电脑请在 DevEco Studio 里 File → Project Structure → Signing Configs 重新自动签名)
+/.sign
+/.ohos
+*.p12
+*.p7b
+*.cer
+*.csr
+*.pem
+*.key
+*.keystore
+
+# ===== 密钥和登录凭证(都只放在本机) =====
+# 米家血压计的绑定密钥、小米账号的登录态(见 tools/bp/README.md)
+bp_bindkey.txt
+mikey-auth.json
+mikey-login-qr.png
+mikey-login-url.txt
+.env
+.env.*
+
+# ===== 后台运行时产生的数据:用户资料、登录记录、药盒 / 报告照片 =====
+/server/data.json
+/server/photos/
+/server/backup/
+/server/logs/
+
+# ===== 本机的备份和工作目录 =====
+# backup/ 是改代码前的手工备份;%P% 是开发时的工作目录(截图、虚拟环境、各会话的脚本),
+# 里面值得给外人看的脚本已经收进 tools/;dist/ 留给本地打包的产物
+/backup/
+/.workbuddy/
+/%P%/
+/dist/
+
+# ===== 页面设计稿的工作目录(网页预览 + 导出的图片,几十 MB,还在改) =====
+# 定稿以后想放进仓库,就删掉这一行(tools/export-repo.py 那边加 --with-design)
+/design-preview/
+
+# ===== 日志、缓存、临时文件 =====
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+Thumbs.db
+.DS_Store

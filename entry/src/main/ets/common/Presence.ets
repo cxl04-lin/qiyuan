@@ -173,6 +173,28 @@ export class Presence {
     AppStorage.setOrCreate('peerVoice', online ? voice : true);
   }
 
+  // 某一位老人的手机在不在(2026-12-20 加:家人端绑了几位老人时,在线的可能 是另一位老人的手机,
+  // 不能把"在线"算到当前查看的这位头上)。老人手机心跳里报的称呼和这位老人对得上才算;
+  // 对面是没报称呼的旧版本时,照以前的口径算它在线。页面上要配合订阅着的 peerOnline 一起用,它变了才会重画
+  static onlineFor(elderName: string): boolean {
+    if (!Presence.linked) {
+      return false;
+    }
+    const who: string = elderName.trim();
+    const now: number = Date.now();
+    let hit: boolean = false;
+    Presence.lastSeen.forEach((seen: number, id: string): void => {
+      if (Presence.roles.get(id) !== 'elder' || now - seen > Presence.OFFLINE_MS) {
+        return;
+      }
+      const n: string = (Presence.names.get(id) ?? '').trim();
+      if (n.length === 0 || n === who) {
+        hit = true;
+      }
+    });
+    return hit;
+  }
+
   private static hm(ts: number): string {
     const d: Date = new Date(ts);
     return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;

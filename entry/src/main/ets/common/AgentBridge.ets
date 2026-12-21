@@ -7,7 +7,7 @@
 //
 // 安全:只听 127.0.0.1;每个请求要带口令(主进程每次启动生成一个,写在只有本应用能读的沙箱文件里),
 // 别的应用既读不到口令、请求内容也只有"一句话";一次连接只办一件事,办完就关。
-// 主进程没在运行时(刚开机、或被系统回收了)连不上,智能体那边会提示"先打开一次颐安守护"。
+// 主进程没在运行时(刚开机、或被系统回收了)连不上,智能体那边会提示"先打开一次颐养四季"。
 import { socket } from '@kit.NetworkKit';
 import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
@@ -179,7 +179,7 @@ export class AgentBridge {
     try {
       Store.init();   // 幂等
       if (!Persist.isLoggedIn()) {
-        reply.text = '这台手机上的颐安守护还没有登录。请先打开颐安守护登录，然后再对我说。';
+        reply.text = '这台手机上的颐养四季还没有登录。请先打开颐养四季登录，然后再对我说。';
         return reply;
       }
       const role: string = (AppStorage.get('role') as string) ?? 'elder';
@@ -218,7 +218,7 @@ export class AgentBridge {
     return reply;
   }
 
-  // 把这次对话记进 App 的"颐安助手"里:页面上看得到这段对话,之后在 App 里追问("那要紧吗")也接得上;
+  // 把这次对话记进 App 的"颐养助手"里:页面上看得到这段对话,之后在 App 里追问("那要紧吗")也接得上;
   // 和 App 里问一样,同步投递给家人那一端
   private static remember(question: string, brain: BrainReply, elderId: string): void {
     const bot: ChatMsg = {
@@ -251,9 +251,9 @@ export class AgentBridge {
     const done: number = Store.takenCount();
     const total: number = Store.totalCount();
     if (total === 0 || done >= total) {
-      return `您好，我是颐安助手，${Store.elderName()}今天的药都吃完了，有什么想问的尽管说。`;
+      return `您好，我是颐养助手，${Store.elderName()}今天的药都吃完了，有什么想问的尽管说。`;
     }
-    return `您好，我是颐安助手，${Store.elderName()}今天的药已经吃了 ${done} 次、还剩 ${total - done} 次，需要我提醒吗？`;
+    return `您好，我是颐养助手，${Store.elderName()}今天的药已经吃了 ${done} 次、还剩 ${total - done} 次，需要我提醒吗？`;
   }
 
   private static reply(s: BridgeSession, line: string): void {
@@ -295,7 +295,7 @@ export class AgentBridge {
   static async ask(ctx: common.Context, kind: string, text: string, timeoutMs: number): Promise<BridgeReply | null> {
     const token: string = AgentBridge.readToken(ctx);
     if (token.length === 0) {
-      // 口令文件是主进程启动时写的:没有它,说明这台手机装完以后还没打开过颐安守护
+      // 口令文件是主进程启动时写的:没有它,说明这台手机装完以后还没打开过颐养四季
       return null;
     }
     const req: BridgeRequest = { token: token, kind: kind, text: text };

@@ -1,5 +1,5 @@
 // 页8 · 健康报告(家人端,亮色版):血压卡(平均血压 + 柱状图 + 达标情况)、服药依从性卡(环形进度),
-//       底部一行“颐安周报” + 一个白色圆钮分享。周报 / 月报切换是页头右边一个安静的分段控件。
+//       底部一行“颐养周报” + 一个白色圆钮分享。周报 / 月报切换是页头右边一个安静的分段控件。
 // 原来的 KPI(平均心率 / 血压达标率)并进了血压卡下面的一行小字;周 / 月结论就是底部周报那一行的正文(和分享出去的是同一段话)。
 // 日志上没有日期,所以不写“12-10 至 12-16”和星期几:周 = 最近 7 次血压,月 = 全部;“达标 4/7 天”相应写成“达标 N/M 次”。
 import { C, fx, gBrand, shBtn, sr } from '../common/Theme';
@@ -457,13 +457,13 @@ export struct ReportView {
     }
   }
 
-  // 底部:颐安周报一行(正文就是要分享出去的那段话)+ 一个白色圆钮分享
+  // 底部:颐养周报一行(正文就是要分享出去的那段话)+ 一个白色圆钮分享
   @Builder
   reportRow() {
     WhiteCard({ soft: true }) {
       Row({ space: fx(12) }) {
         Column({ space: fx(2) }) {
-          Text(`颐安周报 · ${this.elderName}`)
+          Text(`颐养周报 · ${this.elderName}`)
             .fontSize(fx(17))
             .fontWeight(FontWeight.Bold)
             .fontColor(C.TEXT)
@@ -690,7 +690,7 @@ export struct ReportView {
             // 标题行,右边一个白色圆钮关闭
             Row({ space: fx(10) }) {
               Tile({ icon: 'file', d: 36 })
-              Text(`颐安周报 · ${Store.elderName()}`)
+              Text(`颐养周报 · ${Store.elderName()}`)
                 .fontSize(fx(17))
                 .fontWeight(FontWeight.Bold)
                 .fontColor(C.TEXT)

@@ -32,6 +32,8 @@ struct Index {
     // 还会把它冲掉,见 common/UserPrefs),而且要赶在任何 @StorageLink 之前,不然 @StorageLink 的初始值会盖掉盘上的
     UserPrefs.bind();
     Appearance.setContext(this.getUIContext().getHostContext() as common.UIAbilityContext);
+    // 角色页按设置里选的那档显示(老人端固定浅色,进了老人端主页面才切过去,见 enter)
+    Appearance.setElderLook(false);
     Appearance.apply();
     Store.init();
     Notice.attach(this.getUIContext());
@@ -53,6 +55,8 @@ struct Index {
   private enter(r: string, tab: number = 0): void {
     this.role = r;
     AppStorage.setOrCreate('role', r);
+    // 老人端固定浅色(2026-12-20 用户要求);家人端按设置里选的那档
+    Appearance.setElderLook(r === 'elder');
     AppStorage.setOrCreate('elderTab', tab);
     AppStorage.setOrCreate('familyTab', 0);
     // 身份定下来了:按新身份报心跳;老人手机把自己登记出去,家人手机去找老人手机(见 common/PeerDiscovery)
@@ -117,7 +121,7 @@ struct Index {
       // 老人入口:占满全屏
       Column({ space: 14 }) {
         Row() {
-          Text('颐安')
+          Text('颐养')
             .fontSize(fx(16))
             .fontWeight(FontWeight.Bold)
             .fontColor(C.TEXT)
@@ -217,7 +221,7 @@ struct Index {
           Row({ space: fx(16) }) {
             Orb({ sz: fx(76) })
             Column({ space: fx(6) }) {
-              Text('颐安守护')
+              Text('颐养四季')
                 .fontSize(fx(26))
                 .fontWeight(FontWeight.Bold)
                 .fontColor(C.TEXT)
@@ -250,7 +254,7 @@ struct Index {
 
       // 左上角的小字品牌、右上角的"切换账号"(和手机上一样)
       Row() {
-        Text('颐安')
+        Text('颐养')
           .fontSize(fx(16))
           .fontWeight(FontWeight.Bold)
           .fontColor(C.TEXT)

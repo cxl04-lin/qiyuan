@@ -1,16 +1,22 @@
 // 页5 · 家人守护总览(亮色版,常规字号):老人姓名 → 三项数字(今日用药 / 最新血压 / 待处理)→ 需要处理的一件事
-//       → “打电话”“提醒吃药”两个按钮 → 本周报告一行。老人今天的情况一屏看完,老人刚打的卡、发来的消息在顶部横幅里出现。
+//       → “打电话”“提醒吃药”两个按钮 → 今日养生(老人今天适合喝的那一杯)→ 本周报告 / 问助手两行。
+//       老人今天的情况一屏看完,老人刚打的卡、发来的消息在顶部横幅里出现。
 // 设计稿上没画的功能都没丢:告警中心、报告、设置各在自己的标签页;提醒复测在告警页;点头像 / 名字切换查看哪位老人(含“管理老人”)。
+// 这一屏的数据都是"当前查看的这一位老人"的:换了老人,数字、用药、养生茶跟着换,上一位老人的横幅收起、消息只留档(2026-12-20 用户要求)。
 // 居家环境(明火 / 燃气)按“去掉南向传感器”的方案不再展示,远程消警的链接也一并去掉。
 // 文案只写真实数据:目前没有手表 / 血压计接入,所以是“最新血压”,不写“实时”“手表在线”。
 import { router } from '@kit.ArkUI';
 import { C, fx, gBrand, shBtn, shCard, shLg, sr } from '../common/Theme';
 import { Store } from '../common/Store';
-import { Alert, DayLog, Dose, ElderProfile, HealthRecord, Medication } from '../common/Model';
+import { Alert, DayLog, Dose, ElderProfile, HealthRecord, Medication, TeaParams } from '../common/Model';
 import { Ic } from '../common/Ui';
-import { Notice } from '../common/Notice';
+import { Notice, NoticeData } from '../common/Notice';
 import { Avatar, Glow, Pill, RowItem, St, WhiteCard } from '../common/Kit';
 import { Fit } from '../common/Fit';
+import { CareDB, Tea } from '../common/CareDB';
+import { CareCheck } from '../common/CareCheck';
+import { CarePics } from '../common/CarePics';
+import { Presence } from '../common/Presence';
 import { ActionCard, DashCols, DashPage, DashPanel, Note, PadList, QPill, StatRow, sv, StatVal } from '../common/Dash';
 import { TabIx } from '../common/TabIx';
 
@@ -27,6 +33,8 @@ export struct FamilyOverview {
   @StorageLink('elderLiveAlone') elderLiveAlone: boolean = true;
   @StorageLink('boundElders') boundElders: ElderProfile[] = [];
   @StorageLink('activeElderId') activeElderId: string = '';
+  // 药库是从本机数据库异步读出来的:读完才能算出"今天这杯茶和老人在吃的药有没有交叉"(见 careState)
+  @StorageLink('drugDbReady') dbReady: boolean = false;
   @State showElderMenu: boolean = false;   // 页头的切换老人下拉菜单
   @State headerH: number = 44;             // 页头的实际高度:下拉菜单紧贴在它下面(字体放大后页头跟着变高)
   @StorageLink('fitAreaW') areaW: number = 0;    // 页面可用宽度(vp):够宽时走看板版式(FitFrame 量到尺寸后写进来)
@@ -42,6 +50,11 @@ export struct FamilyOverview {
 
   private pendingCount(): number {
     return this.alerts.filter((a: Alert): boolean => a.status === 'pending').length;
+  }
+
+  // "老人手机在不在":得是当前查看的这位老人自己的手机(绑了几位老人时,另一位老人的手机在线不算到这位头上,见 Presence.onlineFor)
+  private elderOnline(): boolean {
+    return this.peerOnline && Presence.onlineFor(this.elderName);
   }
 
   // 最该先处理的一条待处理告警:紧急的排最前,同级里新的在前
@@ -204,6 +217,110 @@ export struct FamilyOverview {
     return { radius: 0, color: 'rgba(0,0,0,0)', offsetY: 0 };
   }
 
+  // ---------- 今日养生 ----------
+  // 老人今天适合喝的那一杯:和老人端养生页"今日一杯"是同一套选法(当季、适合老人、避开和"在吃的药"
+  // 要"先问医生"的茶,按日期轮换,见 CareCheck.today)。按老人算,不看这台手机是老人端还是家人端
+  private careTea(): Tea | null {
+    const d: Date = new Date();
+    return CareCheck.today(CareDB.seasonNow(d.getMonth() + 1), 'elder', CareCheck.dayIndex(d), CareCheck.medsOf(this.meds));
+  }
+
+  private teaNow(): Tea {
+    return this.careTea() as Tea;
+  }
+
+  // 这杯茶和老人在吃的药的交叉等级:0 没交叉 / 1 要留意(2 的不会被选进来)
+  private careLevel(): number {
+    return CareCheck.worst(CareCheck.cautions(this.teaNow(), CareCheck.medsOf(this.meds)));
+  }
+
+  // 茶名后面的小标:药库读完之前不写"和药不冲突"(还没算出来)。
+  // 字数按手机版量过:照片 84 + 这一列约 198 宽,"今日一杯"加上小标一行放得下("和现在的药不冲突"8 个字会顶出去)
+  private careState(): string {
+    if (this.careLevel() >= 1) {
+      return '和药要留意';
+    }
+    return this.dbReady ? '和药不冲突' : '';
+  }
+
+  private openCare(): void {
+    if (this.careTea() === null) {
+      return;
+    }
+    const p: TeaParams = { id: this.teaNow().id };
+    router.pushUrl({ url: 'pages/TeaDetail', params: p });
+  }
+
+  // 今日养生的一行:茶的照片 + "今日一杯"小标和药的关系 + 茶名 + 适合谁,点一下进做法页。
+  // 手机上放在白卡里(照片 84),宽屏面板里照片小一号
+  @Builder
+  careRow(pic: number) {
+    Row({ space: fx(14) }) {
+      Image(CarePics.tea(this.teaNow().id))
+        .width(fx(pic))
+        .height(fx(pic))
+        .borderRadius(fx(Math.round(pic / 4.2)))
+        .objectFit(ImageFit.Cover)
+        .draggable(false)
+      Column({ space: fx(4) }) {
+        Row({ space: fx(8) }) {
+          Row({ space: fx(6) }) {
+            Ic({ name: 'sun', sz: fx(16), color: C.CARE_TX, sw: 2.4 })
+            Text('今日一杯')
+              .fontSize(fx(13))
+              .fontWeight(FontWeight.Bold)
+              .fontColor(C.CARE_TX)
+          }
+          .alignItems(VerticalAlign.Center)
+          if (this.careState().length > 0) {
+            St({ text: this.careState(), kind: this.careLevel() >= 1 ? 'warn' : 'ok' })
+          }
+        }
+        .alignItems(VerticalAlign.Center)
+        Text(this.teaNow().name)
+          .fontSize(fx(19))
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C.TEXT)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(this.teaNow().forText)
+          .fontSize(fx(13))
+          .fontColor(C.MUTED)
+          .lineHeight(fx(19))
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      Ic({ name: 'right', sz: fx(18), color: C.CHEV, sw: 2.4 })
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Center)
+    .onClick(() => {
+      this.openCare();
+    })
+  }
+
+  // 手机上的"今日养生"卡(没有适合的茶时整张不画)
+  @Builder
+  careCard() {
+    if (this.careTea() !== null) {
+      WhiteCard() {
+        this.careRow(84)
+      }
+    }
+  }
+
+  // 宽屏"今日养生"面板里的内容
+  @Builder
+  wideCareBody() {
+    if (this.careTea() === null) {
+      Note({ text: '这个季节还没有适合老人的茶饮' })
+    } else {
+      this.careRow(72)
+    }
+  }
+
   // 页头:头像 + 老人名字 + 年龄 · 居住情况。绑了多位老人时点头像或名字弹出切换菜单;只绑一位时点了没反应
   @Builder
   headRow() {
@@ -229,7 +346,7 @@ export struct FamilyOverview {
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
       // 老人手机在不在线(心跳报上来的真实状态):在线时提醒能马上送到,离线时提醒可能收不到
-      St({ text: this.peerOnline ? '老人手机在线' : '老人手机离线', kind: this.peerOnline ? 'ok' : 'muted' })
+      St({ text: this.elderOnline() ? '老人手机在线' : '老人手机离线', kind: this.elderOnline() ? 'ok' : 'muted' })
     }
     .width('100%')
     .alignItems(VerticalAlign.Center)
@@ -401,6 +518,10 @@ export struct FamilyOverview {
           this.showElderMenu = false;
           if (e.id !== this.activeElderId) {
             await Store.switchElder(e.id);
+            // 顶上还留着上一位老人的吃药打卡 / 提醒 / 周报横幅:收起来,这一屏只留当前这位老人的。
+            // 紧急告警和来电不分是哪位老人的,留着;没说是哪位老人的横幅也不动
+            Notice.dismissMessagesUnless((d: NoticeData): boolean =>
+              d.kind === 'sos' || d.kind === 'call' || d.elderId.length === 0 || d.elderId === e.id);
             Notice.toast(this.getUIContext(), `已切换查看：${e.name}`, 1500);
           }
         })
@@ -472,6 +593,8 @@ export struct FamilyOverview {
             })
           }
           .width('100%')
+
+          this.careCard()
 
           WhiteCard({ list: true }) {
             RowItem({
@@ -551,7 +674,7 @@ export struct FamilyOverview {
   @Builder
   wideHead() {
     Row({ space: fx(8) }) {
-      St({ text: this.peerOnline ? '老人手机在线' : '老人手机离线', kind: this.peerOnline ? 'ok' : 'muted' })
+      St({ text: this.elderOnline() ? '老人手机在线' : '老人手机离线', kind: this.elderOnline() ? 'ok' : 'muted' })
       QPill({
         label: '提醒吃药', icon: 'bell', onTap: (): void => {
           this.remindMed();
@@ -633,7 +756,7 @@ export struct FamilyOverview {
     })
   }
 
-  // 左栏:没吃的药提醒 + "今日用药"(两栏的最后都是卡片:DashCols equal 会把矮的一栏的底边补齐)
+  // 左栏:没吃的药提醒 + "今日用药" + "今日养生"(两栏的最后都是卡片:DashCols equal 会把矮的一栏的底边补齐)
   @Builder
   wideLeft() {
     Column({ space: fx(14) }) {
@@ -644,8 +767,20 @@ export struct FamilyOverview {
           this.wideDoseBody();
         }
       })
+      DashPanel({
+        title: '今日养生', sub: `${this.seasonWord()} · 按老人在吃的药避开了要问医生的`, pad: 18,
+        content: (): void => {
+          this.wideCareBody();
+        }
+      })
     }
     .width('100%')
+  }
+
+  // 现在是什么季("冬季" / "夏季" …):今日养生面板的小标
+  private seasonWord(): string {
+    const s: string = CareDB.seasonNow(new Date().getMonth() + 1);
+    return s.length > 0 ? `${s}季` : '';
   }
 
   // 老人今天的每一顿:时间 · 药 · 吃了没(老人端一打卡这里就刷新)

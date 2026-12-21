@@ -18,6 +18,7 @@ import { SettingsView } from '../views/SettingsView';
 import { Fit, FitFrame } from '../common/Fit';
 import { NavItem, SideNav } from '../common/Dash';
 import { GlowTop, watchSysTop } from '../common/Kit';
+import { Appearance } from '../common/Appearance';
 
 // 左侧边栏的导航项(宽屏时用),顺序就是页签下标(TabIx)。加页签要改三处:这里加一行、下面 Tabs 里加一个 TabContent、tabItem 里加一格。
 // 二级页的侧边导航也用它(export 给它们引)
@@ -59,7 +60,11 @@ struct FamilyMain {
 
   aboutToAppear(): void {
     Store.init();
+    // 家人端按设置里选的那档显示(老人端固定浅色,见 common/Appearance)
+    Appearance.setElderLook(false);
     Notice.attach(this.getUIContext());
+    // 这一页在宽屏时左边有侧边导航:横幅要让开它(见 Notice.setSideNav)
+    Notice.setSideNav(true);
     // 量一下状态栏的高度:页签页顶上的光晕要补到状态栏下面(见下面的 GlowTop)
     watchSysTop(this.getUIContext());
     // 来电/呼救横幅上的"回拨":按消息来源拨对方的号码
@@ -84,7 +89,17 @@ struct FamilyMain {
     router.pushUrl({ url: 'pages/MessageCenter' });
   }
 
+  // 回到这一页 / 离开这一页(进了二级页):告诉提醒中心左边还有没有侧边导航,横幅好让位(见 Notice.setSideNav)
+  onPageShow(): void {
+    Notice.setSideNav(true);
+  }
+
+  onPageHide(): void {
+    Notice.setSideNav(false);
+  }
+
   aboutToDisappear(): void {
+    Notice.setSideNav(false);
     if (this.pollTimer >= 0) {
       clearInterval(this.pollTimer);
       this.pollTimer = -1;
@@ -113,8 +128,12 @@ struct FamilyMain {
           return;
         }
       }
+      // 正看着另一位老人时,那位老人的吃药打卡 / 提醒不弹横幅(切过去时在消息中心里能看到);紧急呼救 / 来电照弹
+      if (m.kind !== 'sos' && m.kind !== 'call' && !Store.messageShownNow(m)) {
+        return;
+      }
       // 来电/用药提醒/紧急告警/用药打卡/周报:页面顶部横幅(点击查看、上滑关闭、不按时间自动收起)+ 系统通知
-      Notice.incoming(m);
+      Notice.incoming(m, Store.msgElderId(m));
     } catch (e) {
       // 非法报文忽略
     }
@@ -124,17 +143,17 @@ struct FamilyMain {
   tabItem(icon: string, label: string, idx: number) {
     // 选中的页签整块是品牌浅底(圆角 18);这里用外边距把它卡在胶囊里(胶囊在栏的最上面 70 高,底下留 barGap 让开手势条)
     Column({ space: fx(4) }) {
-      Ic({ name: icon, sz: fx(23), color: this.familyTab === idx ? C.PRIMARY_DK : C.MUTED, sw: 2.2 })
+      Ic({ name: icon, sz: fx(23), color: this.familyTab === idx ? C.WHITE : C.MUTED, sw: 2.2 })
       Text(label)
         .fontSize(fx(12.5))
         .fontWeight(this.familyTab === idx ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.familyTab === idx ? C.PRIMARY_DK : C.MUTED)
+        .fontColor(this.familyTab === idx ? C.WHITE : C.MUTED)
     }
     .width('100%')
     .height(fx(58))
     .justifyContent(FlexAlign.Center)
     .borderRadius(fx(18))
-    .backgroundColor(this.familyTab === idx ? C.TINT : Color.Transparent)
+    .backgroundColor(this.familyTab === idx ? C.PRIMARY : Color.Transparent)
     .margin({ top: fx(6), bottom: this.barGap() + fx(6) })
   }
 
@@ -146,8 +165,9 @@ struct FamilyMain {
         .height(fx(70))
         .layoutWeight(1)
         .borderRadius(fx(24))
-        .backgroundColor(C.CARD)
-        .shadow({ radius: fx(26), color: 'rgba(40,70,140,0.12)', offsetY: fx(8) })
+        .backgroundColor(C.BAR)
+        .border({ width: 1, color: C.GLASS_LINE })
+        .shadow({ radius: fx(26), color: 'rgba(20,80,68,0.12)', offsetY: fx(8) })
     }
     .width('100%')
     .padding({ left: fx(12), right: fx(12), bottom: this.barGap() })

@@ -2,32 +2,78 @@
 // 吃过的行首是绿色对勾(右边"撤销");现在该吃的那行浅绿底,下面带这一屏唯一的实心"已吃药";还没到点的也能提前打卡(描边小按钮)。
 // "我的药品"(展开后可删除,点一种看它的忌口)和"吃药提醒""忌口查一查"放在页面底部当次要入口;添加药品还是跳全屏的 pages/AddMedicine
 // 每一行药名下面带一行最要紧的忌口("忌:西柚、酒"),数据来自本机药品库(见 common/DrugRepo / DrugDB)
-// 2026-12-18 晚用户说"忌口可以放进用药那边":养生页原来的"你在吃的药,喝茶要留意"挪到了这一页(每种药一行,见下面的 teaCareBody)
+// 2026-12-18 晚用户说"忌口可以放进用药那边":养生页原来的"你在吃的药,喝茶要留意"挪到了这一页。
+// 2026-12-20 又说"'喝茶留意'那个可以不要,直接放在打卡那里,说留意不喝啥茶":那张卡去掉了,改成每顿药的名字下面直接写哪些茶要留意(见 teaNoteOf)
+// 2026-12-20 晚又说"药品的图片还是不好 特别是第一和第二个,后面加的确实可以用拍的图片":吃过的行不再整片蒙绿(见 checkCircle)。
+// 同一晚晚些又说"不要每个都有拍照按钮 很奇怪 只需要在添加药品那就好了":"我的药品"每行小图上的相机小标和补拍 / 换照片的半模态拿掉了
 import { router } from '@kit.ArkUI';
-import { C, fx, gMed, shCard } from '../common/Theme';
+import { C, fx, gMed, shCard, shSm } from '../common/Theme';
 import { Store } from '../common/Store';
-import { Dose, DietParams, Medication } from '../common/Model';
+import { ActivityEvent, Dose, DietParams, Medication } from '../common/Model';
 import { DrugDB, DrugInfo } from '../common/DrugDB';
 import { CareDB } from '../common/CareDB';
 import { CareCheck, MedKnown } from '../common/CareCheck';
-import { TabIx } from '../common/TabIx';
 import { Ic } from '../common/Ui';
 import { Notice } from '../common/Notice';
 import { BoxPhoto, MedPhoto } from '../common/MedPhoto';
 import { MedPics } from '../common/MedPics';
-import { Glow, Pill, RowItem, Sec, TextLink, WhiteCard } from '../common/Kit';
+import { Glow, Pill, RowItem, TextLink, WhiteCard } from '../common/Kit';
 import { Fit } from '../common/Fit';
 import { ActionCard, DashCols, DashPage, DashPanel, Note, PadList, StatRow, sv, StatVal } from '../common/Dash';
+
+// 一种药要留意的茶(写在打卡行里那一行):等级 + 一句话
+class TeaNote {
+  level: number = 0;   // 2 = 有要先问医生的茶 / 1 = 只要留意 / 0 = 没发现(或者药库还没读出来)
+  text: string = '';   // 打卡行里的那一句;没有要留意的茶是 ''
+}
+
+// 一条"服药打卡"记录里有几种药(和 Store.medWeek 同一个口径:新记录带个数,旧记录按顿号数)
+function dosesIn(a: ActivityEvent): number {
+  if (a.count !== undefined) {
+    return a.count;
+  }
+  const tag: string = '服药打卡 · ';
+  const names: string = a.what.substring(tag.length).trim();
+  return names.length === 0 ? 1 : names.split('、').length;
+}
+
+// 最近 7 天(含今天)每天"该吃的有没有吃完":true = 那天打满卡。只从真实的打卡记录算,没有记录的天是灰的
+function weekDots(acts: ActivityEvent[], perDay: number): boolean[] {
+  const out: boolean[] = [];
+  const day: number = 24 * 60 * 60 * 1000;
+  const now: Date = new Date();
+  const today: number = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  for (let i: number = 6; i >= 0; i--) {
+    const from: number = today - i * day;
+    const to: number = from + day;
+    let n: number = 0;
+    for (const a of acts) {
+      if (a.ts === undefined || a.ts < from || a.ts >= to) {
+        continue;
+      }
+      if (a.what.indexOf('撤销打卡') === 0) {
+        n = n - 1;
+      } else if (a.what.indexOf('服药打卡 · ') === 0) {
+        n = n + dosesIn(a);
+      }
+    }
+    out.push(perDay > 0 && n >= perDay);
+  }
+  return out;
+}
 
 @Component
 export struct MedView {
   @StorageLink('meds') meds: Medication[] = [];
   @State showAll: boolean = false;      // “我的药品”展开后每一行可以删除
   @StorageLink('fitAreaW') areaW: number = 0;    // 页面可用宽度(vp):够宽时走看板版式(FitFrame 量到尺寸后写进来)
-  @StorageLink('elderTab') elderTab: number = 0; // "去养生页"那一行用(下标见 common/TabIx)
-  // 药库是从本机数据库异步读出来的:读完让"喝茶要留意"那几行重算一遍
+  // 药库是从本机数据库异步读出来的:读完让"喝茶留意"那几行重算一遍
   @StorageLink('drugDbReady') @Watch('onDb') dbReady: boolean = false;
+  // 最近的动态(打卡记录也在里面):"本周按时吃药"那条周条按真实记录算,打完卡会跟着重画
+  @StorageLink('activities') activities: ActivityEvent[] = [];
   @State gen: number = 0;
+  // 每种药要留意的茶算过一次就存着(列表每画一行都会来问;药库读完 gen 变了,老的就不再命中)
+  private teaCache: Map<string, TeaNote> = new Map<string, TeaNote>();
 
   aboutToAppear(): void {
     Store.init();
@@ -37,23 +83,9 @@ export struct MedView {
     this.gen = this.gen + 1;
   }
 
-  // ---------------- 你在吃的药,喝茶要留意 ----------------
-  private medList(): MedKnown[] {
-    return CareCheck.medsOf(this.meds);
-  }
+  // ---------------- 喝茶留意(写在每一行打卡里) ----------------
 
-  // 这种药和养生页的茶(适合老人喝的那些)的关系:0 没发现 / 1 留意 / 2 先问医生
-  private teaLevel(k: MedKnown): number {
-    let lv: number = 0;
-    for (const t of CareDB.teas()) {
-      if (CareDB.forAudience(t, 'elder')) {
-        lv = Math.max(lv, CareCheck.worst(CareCheck.cautions(t, [k])));
-      }
-    }
-    return lv;
-  }
-
-  // 和这种药是 level 这个关系的茶,各叫什么
+  // 和这种药是 level 这个关系的茶,各叫什么(2 = 先问医生 / 1 = 留意)
   private teaNames(k: MedKnown, level: number): string[] {
     const out: string[] = [];
     for (const t of CareDB.teas()) {
@@ -64,21 +96,32 @@ export struct MedView {
     return out;
   }
 
-  // 一行摘要:"先问医生 3 款:… · 留意 5 款:…"(每样最多列 3 款)
-  private teaBrief(k: MedKnown): string {
-    if (k.info === null) {
-      return '药库里没有收录,喝茶前请对照药盒上的说明书';
+  // 打卡行里"留意不喝啥茶"的那一句:有要先问医生的茶写"先问医生再喝:…"(最多列 3 款,多了写"等 N 款"),
+  // 只要留意的写"喝茶留意:…";和养生页的茶没发现冲突的不占行。药库还没读出来时先返回空的,读完重算
+  private teaNoteOf(name: string): TeaNote {
+    const key: string = `${name}|${this.gen}`;
+    const hit: TeaNote | undefined = this.teaCache.get(key);
+    if (hit !== undefined) {
+      return hit;
     }
-    const ask: string[] = this.teaNames(k, 2);
-    const watch: string[] = this.teaNames(k, 1);
-    const parts: string[] = [];
-    if (ask.length > 0) {
-      parts.push(`先问医生 ${ask.length} 款:${ask.slice(0, 3).join('、')}${ask.length > 3 ? ' 等' : ''}`);
+    const n: TeaNote = new TeaNote();
+    if (this.dbReady) {
+      const k: MedKnown = { name: name, info: DrugDB.find(name) };
+      const ask: string[] = this.teaNames(k, 2);
+      const watch: string[] = this.teaNames(k, 1);
+      if (k.info === null) {
+        n.level = 1;
+        n.text = '药库里没有收录,喝茶前请对照药盒上的说明书';
+      } else if (ask.length > 0) {
+        n.level = 2;
+        n.text = `先问医生再喝:${ask.slice(0, 3).join('、')}${ask.length > 3 ? ` 等 ${ask.length} 款` : ''}`;
+      } else if (watch.length > 0) {
+        n.level = 1;
+        n.text = `喝茶留意:${watch.slice(0, 3).join('、')}${watch.length > 3 ? ` 等 ${watch.length} 款` : ''}`;
+      }
     }
-    if (watch.length > 0) {
-      parts.push(`留意 ${watch.length} 款:${watch.slice(0, 3).join('、')}${watch.length > 3 ? ' 等' : ''}`);
-    }
-    return parts.length > 0 ? parts.join(' · ') : '和养生页的茶没有发现冲突(按药库目前的记录)';
+    this.teaCache.set(key, n);
+    return n;
   }
 
   // 今天所有的顿,按时间从早到晚:一行一顿(一种药一天三次就是三行)
@@ -129,8 +172,11 @@ export struct MedView {
   }
 
   // 传 this.meds(页面订阅的):打卡 / 撤销 / 另一台设备同步过来后这里才会重新渲染
+  // 标题下面那行:今天的日期(次数放到卡头的大数字里了,这里不再重复)
   private headSub(): string {
-    return `已服 ${Store.takenCountOf(this.meds)} 次 · 共 ${Store.totalCountOf(this.meds)} 次`;
+    const d: Date = new Date();
+    const w: string[] = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    return `${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${w[d.getDay()]}`;
   }
 
   private nameOf(d: Dose): string {
@@ -158,7 +204,7 @@ export struct MedView {
     if (m === null) {
       return '';
     }
-    const note: string = (m.note !== undefined && m.note.length > 0 && !this.isDue(d)) ? ` · ${m.note}` : '';
+    const note: string = (m.note !== undefined && m.note.length > 0) ? ` · ${m.note}` : '';
     return `${m.dose} · ${d.time}${note}`;
   }
 
@@ -216,8 +262,8 @@ export struct MedView {
     });
   }
 
-  // 行首的圆圈:已服 = 绿底对勾(点一下撤销);现在该吃 = 绿色空心外加一圈浅绿;还没到点 = 灰色空心。
-  // 圆圈里是这种药的药盒照片(这台手机上有才显示),没有照片的显示药丸图标
+  // 行首的圆圈:已服 = 药盒照片 + 右下角一个小绿勾(点一下撤销);现在该吃 = 绿色空心外加一圈浅绿;还没到点 = 灰色空心。
+  // 圆圈里是这种药的药盒照片:这台手机上拍过的用自己的照片,没拍过的显示实拍的药盒(MedPhoto 里判断)
   @Builder
   checkCircle(d: Dose, due: boolean) {
     Stack({ alignContent: Alignment.Center }) {
@@ -227,21 +273,28 @@ export struct MedView {
         .borderRadius(999)
         .backgroundColor(due ? C.MED_T : Color.Transparent)
       MedPhoto({ path: this.photoOf(d), name: this.nameOf(d), pick: this.pickOf(this.nameOf(d)), d: fx(40), round: true })
-      if (this.done(d)) {
-        // 吃过了:有照片的蒙一层绿、压一个白勾;没有照片的和原来一样(一整块实心绿 + 白勾)
-        Column()
-          .width(fx(40))
-          .height(fx(40))
-          .borderRadius(999)
-          .backgroundColor(this.photoOf(d).length > 0 ? 'rgba(16,185,129,0.78)' : C.MED)
-        Ic({ name: 'check', sz: fx(22), color: C.WHITE, sw: 3 })
-      }
       // 外圈:吃过了 / 现在该吃 = 绿色,还没到点 = 灰色
       Column()
         .width(fx(40))
         .height(fx(40))
         .borderRadius(999)
         .border({ width: 2.5, color: this.done(d) ? C.MED : (due ? C.MED : C.DOT_OFF) })
+      if (this.done(d)) {
+        // 吃过了:照片照常显示,右下角压一个带白边的小绿勾(点圆圈还是撤销)。画在最后,压在外圈上面
+        // 2026-12-20 晚以前是整片蒙一层 78% 的绿再压一个大白勾:药盒看不清、只剩一团绿,用户说"前两个真的不好看";
+        // 后面加的药(还没吃、没蒙绿)是清楚的,对比之下更难看
+        Row() {
+          Ic({ name: 'check', sz: fx(11), color: C.WHITE, sw: 3.4 })
+        }
+        .width(fx(18))
+        .height(fx(18))
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(999)
+        .backgroundColor(C.MED)
+        .border({ width: fx(2), color: C.WHITE })
+        // Stack 里居中,往右下挪到药盒照片的角上(照片 40,在外框 50 的正中)
+        .offset({ x: fx(16), y: fx(16) })
+      }
     }
     .width(fx(50))
     .height(fx(50))
@@ -253,18 +306,48 @@ export struct MedView {
     })
   }
 
+  // 一行药名下面那一行:剂量 + 备注(时间放到左边的时刻栏里了,不再重复)。
+  // 该吃的那顿整块是薄荷底,这一栏的字全翻白
+  private doseLine(d: Dose): string {
+    const m: Medication | null = this.medOf(d);
+    if (m === null) {
+      return '';
+    }
+    const note: string = (m.note !== undefined && m.note.length > 0) ? ` · ${m.note}` : '';
+    return `${m.dose}${note}`;
+  }
+
+  // 时刻栏底下那个小字:早 / 中 / 晚 / 睡前(按时钟点算,和老人说话的说法一致)
+  private slotName(t: string): string {
+    const n: number = Number(t.substring(0, 2));
+    if (!(n >= 0)) {
+      return '服药';
+    }
+    if (n < 11) {
+      return '早饭';
+    }
+    if (n < 14) {
+      return '午饭';
+    }
+    if (n < 19) {
+      return '晚饭';
+    }
+    return '睡前';
+  }
+
+  // 药名这一栏:左边一道 1px 竖线(时间轴的"轴"),右边是药名 / 剂量 / 忌口 / 喝茶留意
   @Builder
   medText(d: Dose) {
-    Column({ space: fx(1) }) {
+    Column({ space: fx(2) }) {
       Text(this.nameOf(d))
         .fontSize(fx(17))
         .fontWeight(this.isDue(d) ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.done(d) ? C.MUTED : C.TEXT)
+        .fontColor(this.isDue(d) ? C.WHITE : (this.done(d) ? C.MUTED : C.TEXT))
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
-      Text(this.subOf(d))
+      Text(this.doseLine(d))
         .fontSize(fx(13))
-        .fontColor(C.MUTED)
+        .fontColor(this.isDue(d) ? 'rgba(255,255,255,0.88)' : C.MUTED)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       // 最要紧的忌口:有"严禁"的用红字,其余橙色;没有忌口记录的不占行
@@ -272,119 +355,171 @@ export struct MedView {
         Text(this.avoidOf(d))
           .fontSize(fx(13))
           .fontWeight(FontWeight.Bold)
-          .fontColor(this.avoidOf(d).indexOf('严禁') === 0 ? C.SOS_TX : C.ORANGE_TX)
+          .fontColor(this.isDue(d) ? 'rgba(255,255,255,0.92)' : (this.avoidOf(d).indexOf('严禁') === 0 ? C.SOS_TX : C.ORANGE_TX))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .margin({ top: fx(1) })
       }
+      // 留意不喝啥茶(2026-12-20 用户要求直接写在打卡里):有要先问医生的茶用红字,只要留意的橙色;点一下看这种药的全部忌口。
+      // 最多两行:茶名常常有两三款,一行写不完会被省略号吃掉(真机上 19:52 看到"…金银…"),老人就不知道还有哪款不能喝
+      if (this.teaNoteOf(this.nameOf(d)).text.length > 0) {
+        Text(this.teaNoteOf(this.nameOf(d)).text)
+          .fontSize(fx(13))
+          .fontWeight(FontWeight.Medium)
+          .fontColor(this.isDue(d) ? 'rgba(255,255,255,0.86)' : (this.teaNoteOf(this.nameOf(d)).level >= 2 ? C.SOS_TX : C.ORANGE_TX))
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ top: fx(1) })
+          .onClick(() => {
+            this.openDiet(this.nameOf(d));
+          })
+      }
     }
     .alignItems(HorizontalAlign.Start)
     .layoutWeight(1)
+    .padding({ left: fx(12), right: fx(8), top: fx(13), bottom: fx(13) })
+    .border({
+      width: { left: 1 },
+      color: { left: this.isDue(d) ? 'rgba(255,255,255,0.50)' : C.LINE }
+    })
   }
 
-  // 今天的一顿。吃过:对勾 + "撤销";现在该吃:浅绿底,药名下面一整条实心的"已吃药";还没到点:右边一个描边的小"已吃药"。
-  // wide = 宽屏的"今日打卡"面板里用(2026-12-18 用户说电脑上"歪歪扭扭"):该吃的那一行不放通栏的大按钮,
-  // 和其他行排成一样的"一行一顿",右边的"已吃药"按内容宽
-  @Builder
-  doseRow(d: Dose, wide: boolean = false) {
-    if (this.isDue(d) && wide) {
-      Row({ space: fx(12) }) {
-        this.checkCircle(d, true)
-        this.medText(d)
-        Pill({
-          label: '已吃药', icon: 'check', kind: 'med', onTap: () => {
-            this.mark(d);
-          }
-        })
-      }
-      .width('100%')
-      .constraintSize({ minHeight: fx(72) })
-      .padding({ left: fx(16), right: fx(16), top: fx(12), bottom: fx(12) })
-      .backgroundColor(C.MED_T)
-    } else if (this.isDue(d)) {
-      Column({ space: fx(12) }) {
-        Row({ space: fx(12) }) {
-          this.checkCircle(d, true)
-          this.medText(d)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
+  // 这一行的底:该吃的那顿是薄荷渐变(白字),其余行是透明(露卡片的磨砂白)
+  private rowBg(d: Dose): LinearGradientOptions {
+    if (this.isDue(d)) {
+      return gMed();
+    }
+    return { angle: 180, colors: [['rgba(255,255,255,0)', 0], ['rgba(255,255,255,0)', 1]] };
+  }
 
-        Row({ space: fx(8) }) {
-          Ic({ name: 'check', sz: fx(19), color: C.WHITE, sw: 2.8 })
-          Text('已吃药')
-            .fontSize(fx(17))
-            .fontWeight(FontWeight.Bold)
-            .fontColor(C.WHITE)
-        }
-        .width('100%')
-        .height(fx(46))
-        .justifyContent(FlexAlign.Center)
+  // 右边那个动作:吃过 = 圆圈勾 + "已吃";该吃 = 白色"打卡"胶囊;还没到点 = 描边"提前吃"
+  @Builder
+  rowAction(d: Dose) {
+    if (this.done(d)) {
+      Row({ space: fx(4) }) {
+        Ic({ name: 'checkc', sz: fx(17), color: C.PRIMARY, sw: 2.4 })
+        Text('已吃')
+          .fontSize(fx(13))
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C.PRIMARY_DK)
+          .maxLines(1)
+      }
+      .alignItems(VerticalAlign.Center)
+      .flexShrink(0)
+      .margin({ right: fx(14) })
+      .onClick(() => {
+        // 点"已吃"就是撤销这一顿(点错了的老人能自己改回来;撤销后有提示)
+        this.undo(d);
+      })
+    } else if (this.isDue(d)) {
+      Row({ space: fx(4) }) {
+        Ic({ name: 'check', sz: fx(13), color: C.PRIMARY, sw: 3.0 })
+        Text('打卡')
+          .fontSize(fx(13))
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C.PRIMARY)
+          .maxLines(1)
+      }
+      .height(fx(34))
+      .padding({ left: fx(12), right: fx(12) })
+      .justifyContent(FlexAlign.Center)
+      .borderRadius(999)
+      .backgroundColor(C.WHITE)
+      .flexShrink(0)
+      .margin({ right: fx(14) })
+      .onClick(() => {
+        this.mark(d);
+      })
+    } else {
+      Text('提前吃')
+        .fontSize(fx(12))
+        .fontWeight(FontWeight.Bold)
+        .fontColor(C.PRIMARY_DK)
+        .maxLines(1)
+        .padding({ left: fx(10), right: fx(10), top: fx(6), bottom: fx(6) })
+        .border({ width: 1, color: C.TINT_LINE })
         .borderRadius(999)
-        .linearGradient(gMed())
-        .shadow({ radius: fx(12), color: 'rgba(16,185,129,0.24)', offsetY: fx(4) })
+        .flexShrink(0)
+        .margin({ right: fx(14) })
         .onClick(() => {
           this.mark(d);
         })
-      }
-      .width('100%')
-      .padding(fx(16))
-      .backgroundColor(C.MED_T)
-    } else {
-      Row({ space: fx(12) }) {
-        this.checkCircle(d, false)
-        this.medText(d)
-        if (this.done(d)) {
-          TextLink({
-            text: '撤销', muted: true, onTap: () => {
-              this.undo(d);
-            }
-          })
-        } else {
-          Pill({
-            label: '已吃药', icon: 'check', kind: 'line', small: true, onTap: () => {
-              this.mark(d);
-            }
-          })
-        }
-      }
-      .width('100%')
-      .constraintSize({ minHeight: fx(72) })
-      .padding({ left: fx(16), right: fx(16), top: fx(16), bottom: fx(16) })
     }
   }
 
-  // “我的药品”展开后的一行(可删除)。左侧留出和上面列表对齐的位置
+  // 今天的一顿 = 时间轴的一行:左边时刻 + 早/晚小字,中间一道 1px 竖线接着药名,右边是动作。
+  // 该吃的那顿整行是薄荷渐变、白字,右边一颗白色的"打卡"(一屏里最亮的一块)
+  @Builder
+  doseRow(d: Dose) {
+    Row() {
+      Column({ space: fx(2) }) {
+        Text(d.time)
+          .fontSize(fx(16))
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.isDue(d) ? C.WHITE : (this.done(d) ? C.MUTED : C.TEXT))
+          .maxLines(1)
+        Text(this.slotName(d.time))
+          .fontSize(fx(11))
+          .fontColor(this.isDue(d) ? 'rgba(255,255,255,0.82)' : C.MUTED)
+          .maxLines(1)
+      }
+      .width(fx(58))
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: fx(14), top: fx(13), bottom: fx(13) })
+      .flexShrink(0)
+
+      this.medText(d)
+      this.rowAction(d)
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Center)
+    .linearGradient(this.rowBg(d))
+    .borderRadius(this.isDue(d) ? fx(18) : 0)
+    .clip(true)
+  }
+
+  // “我的药品”展开后的一行(可删除)。左侧留出和上面列表对齐的位置。药的小图就是看图,没有相机小标:
+  // 2026-12-20 晚用户说"不要每个都有拍照按钮 很奇怪 只需要在添加药品那就好了"—— 那天早些时候加的"点小图补拍 / 换照片"整块拿掉了,
+  // 药盒照片只在添加药品的时候拍 / 选(pages/AddMedicine)。Store.setMedPhoto 留着没删(以后要给老药补照片可以从别处进)
+  // 2026-12-20 晚改成两行:药名单独占第一行(整行那么宽,"硝苯地平缓释片"这种长名字也放得下),第二行是"每天几次 · 时间",
+  // 右边才是"忌口 / 删除"—— 以前三样挤在一行,药名只剩四个字加省略号
   @Builder
   ownRow(m: Medication, last: boolean) {
     Row({ space: fx(10) }) {
       MedPhoto({ path: m.photoUri ?? '', name: m.name, pick: this.pickOf(m.name), d: fx(40) })
-      Column({ space: fx(2) }) {
+        .flexShrink(0)
+      Column({ space: fx(4) }) {
         Text(m.name)
           .fontSize(fx(17))
           .fontWeight(FontWeight.Medium)
           .fontColor(C.TEXT)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        // 一天几次的药把每个时间点都列出来:"每天 2 次 · 早 8:00、晚 18:30"
-        Text(`每天 ${m.times.length} 次 · ${m.times.join('、')}`)
-          .fontSize(fx(13))
-          .fontColor(C.MUTED)
-          .maxLines(1)
+        Row({ space: fx(10) }) {
+          // 一天几次的药把每个时间点都列出来:"2 次/天 · 早 8:00、晚 18:30"(写短一点,这一行右边还要放"忌口 / 删除")
+          Text(`${m.times.length} 次/天 · ${m.times.join('、')}`)
+            .fontSize(fx(13))
+            .fontColor(C.MUTED)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+          // 看这种药的全部忌口(名字那一块点一下也是)
+          TextLink({
+            text: '忌口', onTap: () => {
+              this.openDiet(m.name);
+            }
+          })
+          TextLink({
+            text: '删除', icon: 'trash', muted: true, onTap: () => {
+              this.confirmDelete(m);
+            }
+          })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
-      // 看这种药的全部忌口(名字那一块点一下也是)
-      TextLink({
-        text: '忌口', onTap: () => {
-          this.openDiet(m.name);
-        }
-      })
-      TextLink({
-        text: '删除', icon: 'trash', muted: true, onTap: () => {
-          this.confirmDelete(m);
-        }
-      })
     }
     .width('100%')
     .constraintSize({ minHeight: fx(60) })
@@ -395,61 +530,10 @@ export struct MedView {
     })
   }
 
-  // "喝茶要留意"里的一种药:名字 + 一句摘要(有要先问医生的茶用红字,只要留意的橙色),点开看这种药的全部忌口
+  // 今天的药 = 一条时间轴(时间在行内、竖线串起来、右边是"已吃 / 打卡 / 提前吃")。
+  // 手机上是卡里的一段,宽屏时放在"今日打卡"面板里
   @Builder
-  teaRow(k: MedKnown, last: boolean) {
-    Row({ space: fx(10) }) {
-      Column({ space: fx(2) }) {
-        Text(k.name)
-          .fontSize(fx(17))
-          .fontWeight(FontWeight.Medium)
-          .fontColor(C.TEXT)
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text(this.teaBrief(k))
-          .fontSize(fx(13))
-          .lineHeight(fx(19))
-          .fontColor(this.teaLevel(k) >= 2 ? C.SOS_TX : (this.teaLevel(k) === 1 ? C.ORANGE_TX : C.MUTED))
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-      Ic({ name: 'right', sz: fx(18), color: C.CHEV, sw: 2.2 })
-    }
-    .width('100%')
-    .alignItems(VerticalAlign.Center)
-    .constraintSize({ minHeight: fx(60) })
-    .padding({ left: fx(16), right: fx(16), top: fx(10), bottom: fx(10) })
-    .border({ width: { bottom: last ? 0 : 0.8 }, color: { bottom: C.LINE } })
-    .onClick(() => {
-      this.openDiet(k.name);
-    })
-  }
-
-  // "你在吃的药,喝茶要留意"里面的内容(手机上是单独一张白卡,宽屏时放在通栏的那张面板里):每种药一行,最后一行去养生页
-  @Builder
-  teaCareBody() {
-    if (this.medList().length === 0) {
-      RowItem({
-        icon: 'leaf', title: '还没有添加药品', sub: '添加之后,这里会提醒你哪种茶要留意', chevron: false, onTap: () => {
-        }
-      })
-    } else {
-      ForEach(this.medList(), (k: MedKnown, idx: number) => {
-        this.teaRow(k, idx === this.medList().length - 1)
-      }, (k: MedKnown) => `tea-${k.name}-${this.gen}`)
-    }
-    RowItem({
-      icon: 'leaf', title: '去养生页看看当季的茶', sub: '每款茶里都写了和药的关系', last: true, onTap: () => {
-        this.elderTab = TabIx.E_CARE;
-      }
-    })
-  }
-
-  // 今天的药:一行一顿(该吃的那行浅绿底、带实心的"已吃药")。手机上是单独一张白卡,宽屏时放在"今日打卡"面板里
-  @Builder
-  doseList(wide: boolean = false) {
+  doseList() {
     if (this.allDone()) {
       Row({ space: fx(8) }) {
         Ic({ name: 'checkc', sz: fx(22), color: C.MED, sw: 2.4 })
@@ -462,15 +546,124 @@ export struct MedView {
       .padding({ left: fx(16), right: fx(16), top: fx(14), bottom: fx(4) })
     }
     ForEach(this.rows(), (d: Dose, idx: number) => {
-      this.doseRow(d, wide)
-      if (idx < this.rows().length - 1 && !this.isDue(d)) {
-        // 行与行之间的分隔线(该吃的那行自己是浅绿底,不再画线)
-        Row()
-          .height(0.8)
-          .backgroundColor(C.LINE)
-          .margin({ left: fx(16), right: fx(16) })
+      this.doseRow(d)
+    // gen 在编号里:药库读出来以后(忌口、喝茶留意才算得准)每一行重画一次;照片路径也在里面:补拍以后圆圈里的图跟着换
+    }, (d: Dose) => `${this.keyOf(d)}-${this.done(d) ? '1' : '0'}-${this.dayOf(d)}-${this.isDue(d) ? '1' : '0'}-${this.gen}-${this.photoOf(d)}`)
+  }
+
+  // 卡头:2/4 次 + 分段进度条 + "今天还有 2 次"(E5 设计稿顶上那一块)
+  private segs(): number[] {
+    const out: number[] = [];
+    const n: number = Store.totalCountOf(this.meds);
+    for (let i: number = 0; i < n; i++) {
+      out.push(i);
+    }
+    return out;
+  }
+
+  private leftCount(): number {
+    return Math.max(0, Store.totalCountOf(this.meds) - Store.takenCountOf(this.meds));
+  }
+
+  @Builder
+  progHead() {
+    Column({ space: fx(10) }) {
+      Row() {
+        Row({ space: fx(3) }) {
+          Text(`${Store.takenCountOf(this.meds)}`)
+            .fontSize(fx(31))
+            .fontWeight(FontWeight.Bold)
+            .fontColor(C.TEXT)
+          Text(`/${Store.totalCountOf(this.meds)} 次`)
+            .fontSize(fx(14))
+            .fontWeight(FontWeight.Medium)
+            .fontColor(C.MUTED)
+            .margin({ bottom: fx(6) })
+        }
+        .alignItems(VerticalAlign.Bottom)
+
+        Blank()
+
+        Column({ space: fx(2) }) {
+          Text(this.allDone() ? '今天的药都吃完了' : `今天还有 ${this.leftCount()} 次`)
+            .fontSize(fx(13))
+            .fontWeight(FontWeight.Bold)
+            .fontColor(this.allDone() ? C.MED_TX : C.PRIMARY_DK)
+            .maxLines(1)
+          Text(`共 ${this.meds.length} 种药`)
+            .fontSize(fx(11))
+            .fontColor(C.MUTED)
+            .maxLines(1)
+        }
+        .alignItems(HorizontalAlign.End)
       }
-    }, (d: Dose) => `${this.keyOf(d)}-${this.done(d) ? '1' : '0'}-${this.dayOf(d)}-${this.isDue(d) ? '1' : '0'}`)
+      .width('100%')
+      .alignItems(VerticalAlign.Bottom)
+
+      Row({ space: fx(5) }) {
+        ForEach(this.segs(), (i: number) => {
+          Column()
+            .layoutWeight(1)
+            .height(fx(7))
+            .borderRadius(fx(4))
+            .backgroundColor(i < Store.takenCountOf(this.meds) ? C.PRIMARY : C.TINT_LINE)
+        }, (i: number) => `seg-${i}-${Store.takenCountOf(this.meds)}-${Store.totalCountOf(this.meds)}`)
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .padding({ left: fx(16), right: fx(16), top: fx(14), bottom: fx(10) })
+  }
+
+  // 本周按时吃药:最近 7 天一天一格,按真实的打卡记录算(那天打满了才是薄荷色)
+  @Builder
+  weekStrip() {
+    Column({ space: fx(9) }) {
+      Row() {
+        Text('本周按时吃药')
+          .fontSize(fx(15))
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C.TEXT)
+        Blank()
+        Text(`${this.weekOn()} / 7 天`)
+          .fontSize(fx(13))
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C.PRIMARY_DK)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Row({ space: fx(5) }) {
+        ForEach(this.dots(), (on: boolean, i: number) => {
+          Column()
+            .layoutWeight(1)
+            .height(fx(8))
+            .borderRadius(fx(4))
+            .backgroundColor(on ? C.PRIMARY : C.TINT_LINE)
+        }, (on: boolean, i: number) => `dot-${i}-${on ? '1' : '0'}`)
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .padding({ left: fx(16), right: fx(16), top: fx(13), bottom: fx(13) })
+    .borderRadius(fx(24))
+    .backgroundColor(C.CARD)
+    .border({ width: 1, color: C.GLASS_LINE })
+    .shadow(shSm())
+  }
+
+  private dots(): boolean[] {
+    return weekDots(this.activities, Store.totalCountOf(this.meds));
+  }
+
+  private weekOn(): number {
+    let n: number = 0;
+    for (const on of this.dots()) {
+      if (on) {
+        n = n + 1;
+      }
+    }
+    return n;
   }
 
   build() {
@@ -533,16 +726,20 @@ export struct MedView {
                 .alignItems(HorizontalAlign.Center)
               }
             } else {
-              Sec({ text: '今日打卡' })
-              // 今天的药:一张卡,一行一顿
+              // 今日用药:一张磨砂卡,上面是"2 / 4 次 + 进度条",下面是时间轴
               Column() {
+                this.progHead()
                 this.doseList()
               }
               .width('100%')
-              .borderRadius(fx(24))
-              .backgroundColor(C.CARD)
+              .borderRadius(fx(26))
+              .linearGradient({ angle: 180, colors: [[C.CARD, 0], [C.CARD, 1]] })
+              .border({ width: 1, color: C.GLASS_LINE })
               .shadow(shCard())
               .clip(true)
+
+              // 本周按时吃药(按真实打卡记录算的一周七格)
+              this.weekStrip()
             }
 
             // 内容不满一屏时,把下面两张卡压到页面底部当次要入口
@@ -559,12 +756,9 @@ export struct MedView {
               if (this.showAll) {
                 ForEach(this.sorted(), (m: Medication, idx: number) => {
                   this.ownRow(m, idx === this.sorted().length - 1)
-                }, (m: Medication) => `all-${m.id}`)
+                // 照片路径也放进编号:补拍 / 换照片以后这一行重画(不然小图还停在老照片上)
+                }, (m: Medication) => `all-${m.id}-${m.photoUri ?? ''}`)
               }
-            }
-            Sec({ text: '你在吃的药,喝茶要留意' })
-            WhiteCard({ list: true }) {
-              this.teaCareBody()
             }
             WhiteCard({ list: true }) {
               RowItem({
@@ -659,15 +853,11 @@ export struct MedView {
         }
       }
     })
-    // 第一行:今日打卡(左,2/3)| 我的药品(右,1/3)。两边的行数差不多,矮的一栏由 DashCols(equal: true)把底边补齐。
+    // 一行:今日打卡(左,2/3)| 我的药品(右,1/3)。两边的行数差不多,矮的一栏由 DashCols(equal: true)把底边补齐。
     // (2026-12-18 用户说电脑上"歪歪扭扭":原来右栏摞三块面板、整页超过一屏,左栏下面大半截是空白)
+    // (2026-12-20 原来下面那张通栏的"你在吃的药,喝茶要留意"去掉了:留意不喝啥茶直接写在打卡每一行里)
     DashCols({ ratio: 2, equal: true, left: (): void => { this.wideLeft(); }, right: (): void => { this.wideOwn(); } })
-    // 第二行(通栏):喝茶要留意。每种药那一行的摘要在窄栏里要折两行,铺宽了正好一行
-    DashPanel({
-      title: '你在吃的药,喝茶要留意', sub: '每种药一行,点开看这种药要忌的茶', pad: 0,
-      content: (): void => { this.wideTeaBody(); }
-    })
-    // 第三行:三个入口。电脑 / 平板横屏横排成三张等宽的卡;md(折叠屏展开、平板竖屏)宽度不够,还是一张竖排的面板
+    // 第二行:三个入口。电脑 / 平板横屏横排成三张等宽的卡;md(折叠屏展开、平板竖屏)宽度不够,还是一张竖排的面板
     if (Fit.isLg(this.areaW)) {
       Row({ space: fx(14) }) {
         ActionCard({
@@ -715,7 +905,7 @@ export struct MedView {
         Note({ text: '还没有用药计划。点右上角「添加药品」,拍一张药盒就能认出药名和剂量' })
       }
     } else {
-      this.doseList(true)
+      this.doseList()
     }
   }
 
@@ -726,13 +916,6 @@ export struct MedView {
       title: '我的药品', sub: `共 ${this.meds.length} 种`, pad: 0,
       content: (): void => { this.wideOwnBody(); }
     })
-  }
-
-  @Builder
-  wideTeaBody() {
-    PadList() {
-      this.teaCareBody()
-    }
   }
 
   // 快捷入口的三行(md 的竖排面板用):吃药提醒 / 忌口查一查 / 拍药盒添加药品
@@ -765,7 +948,7 @@ export struct MedView {
       }
       ForEach(this.sorted(), (m: Medication, idx: number) => {
         this.ownRow(m, idx === this.sorted().length - 1)
-      }, (m: Medication) => `wide-${m.id}-${this.meds.length}`)
+      }, (m: Medication) => `wide-${m.id}-${this.meds.length}-${m.photoUri ?? ''}`)
     }
   }
 }

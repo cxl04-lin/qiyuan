@@ -1,4 +1,6 @@
-// 外观:跟随系统 / 浅色 / 深色,随时切换(设置 → 外观)
+// 外观:跟随系统 / 浅色 / 深色,随时切换(家人端 设置 → 外观)。
+// 老人端固定浅色(2026-12-20 用户要求:"老人页面的外观一直显示浅色就好 不要有变换了"):进了老人端的主页面,
+// 不管设置里存的是哪档、系统是不是深色,都按浅色套用;老人端"我的"里也没有外观这一行。见 setElderLook
 // 颜色都写在资源里(base 是浅色,dark 目录是深色,见 resources/dark/element/color.json),
 // 这里只做两件事:
 //   1. 把选定的模式交给系统(applicationContext.setColorMode),页面里用 $r 取的颜色会整套换掉;
@@ -23,13 +25,34 @@ const TX_DARK: string = '#FFFFFF';
 export class Appearance {
   private static ctx: common.UIAbilityContext | null = null;
   private static watching: boolean = false;
+  // 现在是不是在老人端的主页面里(是 = 固定浅色)。由角色页 / 老人端主页面 / 家人端主页面进出时登记,见 setElderLook
+  private static elderLook: boolean = false;
 
   static setContext(ctx: common.UIAbilityContext): void {
     Appearance.ctx = ctx;
     Appearance.watchSystem();
   }
 
+  // 进出老人端时登记:进老人端主页面传 true(固定浅色),回到角色页 / 进家人端传 false(按设置里选的那档)。
+  // 变了才重新套用一遍
+  static setElderLook(on: boolean): void {
+    if (Appearance.elderLook === on) {
+      return;
+    }
+    Appearance.elderLook = on;
+    Appearance.apply();
+  }
+
+  // 设置里存的那一档(家人端"外观"的分段选择显示用)
   static current(): number {
+    return UserPrefs.colorMode();
+  }
+
+  // 实际套用的那一档:老人端固定浅色,其余按设置里存的
+  private static effective(): number {
+    if (Appearance.elderLook) {
+      return UserPrefs.COLOR_LIGHT;
+    }
     return UserPrefs.colorMode();
   }
 
@@ -46,13 +69,13 @@ export class Appearance {
     Appearance.apply();
   }
 
-  // 把设置里的模式交给系统。启动时(页面加载前、加载完各一次)和切换时调用
+  // 把该用的模式交给系统。启动时(页面加载前、加载完各一次)、切换时、进出老人端时调用
   static apply(): void {
     const ctx: common.Context | null = Appearance.ctx;
     if (ctx === null) {
       return;
     }
-    const mode: number = UserPrefs.colorMode();
+    const mode: number = Appearance.effective();
     let target: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
     if (mode === UserPrefs.COLOR_DARK) {
       target = ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
@@ -69,9 +92,9 @@ export class Appearance {
     Appearance.applyBar();
   }
 
-  // 现在实际该用哪一套:手动选了就按选的,跟随系统就看系统此刻的深浅
+  // 现在实际该用哪一套:手动选了就按选的,跟随系统就看系统此刻的深浅(老人端固定浅色)
   private static darkNow(): boolean {
-    const mode: number = UserPrefs.colorMode();
+    const mode: number = Appearance.effective();
     if (mode === UserPrefs.COLOR_DARK) {
       return true;
     }

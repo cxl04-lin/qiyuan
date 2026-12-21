@@ -1,117 +1,55 @@
-// 药品的默认配图:没拍药盒照片的药,按"剂型"给一张实拍的示意图。
-//   剂型先去药品库里对(DrugDB.find:简称 / 商品名 / 去掉剂型以后的名字,"缬沙坦" → 缬沙坦胶囊),对不上再按药名的结尾认
-//   (…片 / …胶囊 / …丸 / …颗粒 / …喷雾·吸入 / …口服液·糖浆),都认不出的给"其它"那几张;
-//   每种剂型有好几张图(resources/base/media/med_<剂型>.jpg、med_<剂型>_2.jpg …,Pexels 上的实拍照片,画面里没有品牌和药盒):
-//   同一种药固定从其中一张开始(按药名算),一份名单里同剂型的药尽量各用一张(见 pickOf / assign)。
-// 这些图只是"这一类药大概长这样",**不是这种药自己的包装**;拍过药盒照片的药用自己的照片(见 MedPhoto,path 优先)。
-// 2026-12-18 用户要求:"药品图片可以用真实的吗 就不是要我拍了才显示 而是他本来就有";
-// 同晚又反馈"每个药品的图片怎么都一样":那时药名后面不带"片 / 胶囊"的药(苯磺酸氨氯地平、缬沙坦、阿托伐他汀)全被归到"其它"那一张,
-// 而且每种剂型只有一张图 —— 所以改成先对药品库、每种剂型多张、名单里不重复。
-// 图的清单在 %P%\care-photos\med-pics.py;增减图的话下面每个数组要跟着改(文件名和数组一一对应)。
-import { DrugDB, DrugInfo } from './DrugDB';
-
+// 药品的默认配图:没拍药盒照片的药,给一张"药盒照"—— 真实药盒照片的底,盒面上印着这种药的名字。
+//   盒面上留白的那一块由 MedPhoto 把药名压上去(每张图上那一块的位置在下面 LABELS 里);
+//   用哪一张按药名算:同一种药每次都一样,一份名单里的药尽量各用一张(见 pickOf)。
+// 这些图只是"示意一个药盒",**不是这种药自己的包装**;拍过药盒照片的药用自己的照片(见 MedPhoto,path 优先)。
+//
+// 来龙去脉:
+// 2026-12-18 用户要求:"药品图片可以用真实的吗 就不是要我拍了才显示 而是他本来就有" —— 先按剂型配了散落的药片 / 胶囊的实拍图(med_*.jpg);
+// 2026-12-19 凌晨用户说"这个药品的图片还是好难看 能不能是那种药盒那种图片",改成了画出来的药盒(MedBox);
+// 2026-12-20 用户说"我想要那种真实的 一个药盒摆好放在那 像茶类这样真实可见 而不是那种画出来的感觉" —— 换成不带品牌的样机药盒实拍(后来只留 13 张单盒);
+// 2026-12-20 晚用户说"药品的图片很奇怪 能不能像我上传的那个盐酸米诺环素胶囊的图片一样 真实一点":他拍的那张是真药盒的正面,药名用大字印在盒面上。
+//   每种药的真盒子不可能都有照片,所以做成现在这样:拿两张真的药盒照片当底(Pexels 9227786 正对 / 9227784 斜放,不带品牌),
+//   把盒面摆正、擦掉原来的外文、重印一个干净的版面,药名由界面印上去 —— 做法 %P%\yangsheng\medbox\boxshot.py(产物和 manifest 在 .\shot\),
+//   两种底图 × 三种版面(side 左边斜面板 / band 上面一条色带 / block 左边窄色块)× 六种颜色 = 36 张。
+//   前三版的文件都挪到 %P%\backup\medbox-ys-20261220\(散装药片那 40 张 med_*.jpg 还留在 media 里没删,界面不用)。
 export class MedPics {
-  static readonly PIAN: Resource[] = [
-    $r('app.media.med_pian'), $r('app.media.med_pian_2'), $r('app.media.med_pian_3'), $r('app.media.med_pian_4'),
-    $r('app.media.med_pian_5'), $r('app.media.med_pian_6'), $r('app.media.med_pian_7'), $r('app.media.med_pian_8'),
-    $r('app.media.med_pian_9'), $r('app.media.med_pian_10')
+  static readonly SHOTS: Resource[] = [
+    $r('app.media.medbox_flat_side_blue'), $r('app.media.medbox_flat_side_green'), $r('app.media.medbox_flat_side_red'),
+    $r('app.media.medbox_flat_side_orange'), $r('app.media.medbox_flat_side_purple'), $r('app.media.medbox_flat_side_teal'),
+    $r('app.media.medbox_flat_band_blue'), $r('app.media.medbox_flat_band_green'), $r('app.media.medbox_flat_band_red'),
+    $r('app.media.medbox_flat_band_orange'), $r('app.media.medbox_flat_band_purple'), $r('app.media.medbox_flat_band_teal'),
+    $r('app.media.medbox_flat_block_blue'), $r('app.media.medbox_flat_block_green'), $r('app.media.medbox_flat_block_red'),
+    $r('app.media.medbox_flat_block_orange'), $r('app.media.medbox_flat_block_purple'), $r('app.media.medbox_flat_block_teal'),
+    $r('app.media.medbox_tilt_side_blue'), $r('app.media.medbox_tilt_side_green'), $r('app.media.medbox_tilt_side_red'),
+    $r('app.media.medbox_tilt_side_orange'), $r('app.media.medbox_tilt_side_purple'), $r('app.media.medbox_tilt_side_teal'),
+    $r('app.media.medbox_tilt_band_blue'), $r('app.media.medbox_tilt_band_green'), $r('app.media.medbox_tilt_band_red'),
+    $r('app.media.medbox_tilt_band_orange'), $r('app.media.medbox_tilt_band_purple'), $r('app.media.medbox_tilt_band_teal'),
+    $r('app.media.medbox_tilt_block_blue'), $r('app.media.medbox_tilt_block_green'), $r('app.media.medbox_tilt_block_red'),
+    $r('app.media.medbox_tilt_block_orange'), $r('app.media.medbox_tilt_block_purple'), $r('app.media.medbox_tilt_block_teal')
   ];
-  static readonly JIAONANG: Resource[] = [
-    $r('app.media.med_jiaonang'), $r('app.media.med_jiaonang_2'), $r('app.media.med_jiaonang_3'),
-    $r('app.media.med_jiaonang_4'), $r('app.media.med_jiaonang_5'), $r('app.media.med_jiaonang_6'),
-    $r('app.media.med_jiaonang_7'), $r('app.media.med_jiaonang_8'), $r('app.media.med_jiaonang_9')
-  ];
-  static readonly WAN: Resource[] = [
-    $r('app.media.med_wan'), $r('app.media.med_wan_2'), $r('app.media.med_wan_3'), $r('app.media.med_wan_4'),
-    $r('app.media.med_wan_5')
-  ];
-  static readonly KELI: Resource[] = [$r('app.media.med_keli'), $r('app.media.med_keli_2'), $r('app.media.med_keli_3')];
-  static readonly PENWU: Resource[] = [$r('app.media.med_penwu')];
-  static readonly KOUFUYE: Resource[] = [$r('app.media.med_koufuye'), $r('app.media.med_koufuye_2')];
-  static readonly OTHER: Resource[] = [
-    $r('app.media.med_other'), $r('app.media.med_other_2'), $r('app.media.med_other_3'), $r('app.media.med_other_4'),
-    $r('app.media.med_other_5'), $r('app.media.med_other_6'), $r('app.media.med_other_7'), $r('app.media.med_other_8'),
-    $r('app.media.med_other_9'), $r('app.media.med_other_10')
+
+  // 和 SHOTS 一一对应:每张药盒照上"药名"那一块留白在整张图里的位置(左、上、右、下,0 ~ 1),由 boxshot.py 生成,别手改
+  static readonly LABELS: number[][] = [
+    [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008],
+    [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008],
+    [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438],
+    [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438],
+    [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008],
+    [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008],
+    [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008],
+    [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008], [0.3436, 0.2357, 0.9279, 0.6008],
+    [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438],
+    [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438], [0.0859, 0.3768, 0.9279, 0.6438],
+    [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008],
+    [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008], [0.2148, 0.2357, 0.9279, 0.6008]
   ];
 
   // 上一次算过的名单和结果(名单没变就不重算;列表每画一行都会来问一次)
   private static cacheKey: string = '';
   private static cachePicks: number[] = [];
-  private static formCache: Map<string, string> = new Map<string, string>();
 
-  // 药名 → 剂型:片 / 胶囊 / 丸 / 颗粒 / 喷雾 / 口服液 / 其它。先对药品库(规范全名后面带剂型),再按药名本身的结尾认。
-  // 结果记在 formCache 里(药库装进来以后才记;刚启动、药库还是空的那一会儿算出来的不算)
-  static formOf(name: string): string {
-    const key: string = name.trim();
-    if (DrugDB.size() > 0 && MedPics.formCache.has(key)) {
-      return MedPics.formCache.get(key) as string;
-    }
-    let form: string = 'other';
-    const d: DrugInfo | null = DrugDB.find(key);
-    if (d !== null) {
-      form = MedPics.formByName(d.name);
-    }
-    if (form === 'other') {
-      form = MedPics.formByName(key);
-    }
-    if (DrugDB.size() > 0) {
-      MedPics.formCache.set(key, form);
-    }
-    return form;
-  }
-
-  // 只看一个名字的结尾认剂型(去掉结尾括号里的字和剂量)
-  private static formByName(raw: string): string {
-    const n: string = raw.replace(/[（(][^）)]*[）)]/g, '').replace(/[0-9.,]+\s*(mg|g|ml|μg|ug|iu|%)/gi, '').trim();
-    if (n.length === 0) {
-      return 'other';
-    }
-    if (n.indexOf('胶囊') >= 0 || n.indexOf('胶丸') >= 0) {
-      return 'jiaonang';
-    }
-    if (n.indexOf('喷雾') >= 0 || n.indexOf('吸入') >= 0 || n.indexOf('气雾') >= 0 || n.indexOf('粉雾') >= 0) {
-      return 'penwu';
-    }
-    if (n.indexOf('口服液') >= 0 || n.indexOf('口服溶液') >= 0 || n.indexOf('合剂') >= 0 || n.indexOf('糖浆') >= 0 ||
-      n.indexOf('混悬') >= 0 || n.indexOf('滴剂') >= 0 || n.indexOf('酊') >= 0 ||
-      /水$|露$|膏$|饮$/.test(n)) {
-      return 'koufuye';
-    }
-    if (n.indexOf('颗粒') >= 0 || n.indexOf('冲剂') >= 0 || n.indexOf('散剂') >= 0 || /散$|粉$/.test(n)) {
-      return 'keli';
-    }
-    if (n.indexOf('丸') >= 0) {
-      return 'wan';
-    }
-    if (n.indexOf('片') >= 0) {
-      return 'pian';
-    }
-    return 'other';
-  }
-
-  // 某个剂型有哪几张图
-  static pool(form: string): Resource[] {
-    switch (form) {
-      case 'pian':
-        return MedPics.PIAN;
-      case 'jiaonang':
-        return MedPics.JIAONANG;
-      case 'wan':
-        return MedPics.WAN;
-      case 'keli':
-        return MedPics.KELI;
-      case 'penwu':
-        return MedPics.PENWU;
-      case 'koufuye':
-        return MedPics.KOUFUYE;
-      default:
-        return MedPics.OTHER;
-    }
-  }
-
-  // 某个剂型的第一张图
-  static pic(form: string): Resource {
-    return MedPics.pool(form)[0];
+  static count(): number {
+    return MedPics.SHOTS.length;
   }
 
   // 药名的哈希(非负整数):同一种药每次算出来都一样
@@ -123,39 +61,50 @@ export class MedPics {
     return h;
   }
 
-  // 这种药在它那个剂型里排第几张图
-  static picAt(name: string, k: number): Resource {
-    const p: Resource[] = MedPics.pool(MedPics.formOf(name));
-    return p[k >= 0 && k < p.length ? k : 0];
+  // 这种药排第几张(0 ~ 35):pick >= 0 是外面按名单排好的(见 pickOf),否则只按药名算
+  static shotAt(name: string, pick: number): number {
+    const n: number = MedPics.count();
+    if (pick >= 0 && pick < n) {
+      return pick;
+    }
+    return MedPics.hash(name.trim()) % n;
   }
 
-  // 一种药的默认图,只按药名定(不知道名单里别的药):从哈希算出来的那一张
+  // 一种药的默认图,只按药名定(不知道名单里别的药)
   static picOf(name: string): Resource {
-    return MedPics.picAt(name, MedPics.hash(name.trim()) % MedPics.pool(MedPics.formOf(name)).length);
+    return MedPics.SHOTS[MedPics.shotAt(name, -1)];
   }
 
-  // 给一份名单(药名)各定一张:每种药从"按药名算出来的那一张"开始往后找,跳过这份名单里同剂型的药已经用了的,
-  // 所以同一个列表里同剂型的药图各不相同(图够多的话);同名的药(一天几顿的同一个药)共用一张。返回和 names 一一对应的序号
+  static picAt(name: string, k: number): Resource {
+    return MedPics.SHOTS[MedPics.shotAt(name, k)];
+  }
+
+  // 某一张药盒照上"药名"留白的位置(越界时给第一张的)
+  static labelAt(k: number): number[] {
+    return MedPics.LABELS[k >= 0 && k < MedPics.LABELS.length ? k : 0];
+  }
+
+  // 给一份名单(药名)各定一张:每种药从"按药名算出来的那一张"开始往后找,跳过这份名单里别的药已经用了的那张,
+  // 所以同一个列表里的药图各不相同(图够多的话);同名的药(一天几顿的同一个药)共用一张。返回和 names 一一对应的序号
   static assign(names: string[]): number[] {
-    const used: Set<string> = new Set<string>();
+    const used: Set<number> = new Set<number>();
     const done: Map<string, number> = new Map<string, number>();
     const out: number[] = [];
+    const n: number = MedPics.count();
     for (const raw of names) {
       const name: string = raw.trim();
       if (done.has(name)) {
         out.push(done.get(name) as number);
         continue;
       }
-      const form: string = MedPics.formOf(name);
-      const n: number = MedPics.pool(form).length;
       let k: number = MedPics.hash(name) % n;
       for (let t: number = 0; t < n; t++) {
-        if (!used.has(`${form}:${k}`)) {
+        if (!used.has(k)) {
           break;
         }
         k = (k + 1) % n;
       }
-      used.add(`${form}:${k}`);
+      used.add(k);
       done.set(name, k);
       out.push(k);
     }

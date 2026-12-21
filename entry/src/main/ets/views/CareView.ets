@@ -2,30 +2,29 @@
 //   · 四季轮播(views/CareSeason):春 / 夏 / 秋 / 冬 各推荐一款当季最常喝的茶,自动轮换,点一张进做法页
 //   · 茶类:养气血 / 解疲累 / 睡得稳 / 脾胃好 / 眼睛亮 / 嗓子润 / 心情好,一类一张卡(带图),后面还有一张"全部茶饮";
 //     点进去是茶类页(pages/TeaList):这一类的全部茶,一款一张卡,和药有交叉的标"先问医生 / 和药要留意"
-//   · 时令一句
-//   · 资料依据:页面上只留一个入口,点进去是资料依据页(pages/CareSources),那里才列每一条出处和网址
-//   · 一句实话:茶饮是日常调理,不能代替治疗
 // 2026-12-18 晚用户看过真机后要求:养生页下面那张绿色的"今日一杯"卡去掉("好突兀");"你在吃的药,喝茶要留意"和
-// "忌口查一查"挪到用药页(views/MedView);资料依据不在页面上摊开、点进去才看。所以这一页现在只有 轮播 + 茶类 + 时令一句 + 资料依据入口。
-// "今日一杯"在这页四季轮播的下面(views/CareHero,白底小卡;2026-12-18 晚用户嫌它在老人首页的绿色大卡难看,挪到了这里,首页不再放)。
+// "忌口查一查"挪到用药页(views/MedView);资料依据不在页面上摊开、点进去才看。
+// 2026-12-20 用户又要求:茶类下面那些字(时令一句、资料依据入口、"茶饮不能代替治疗"那句)全都不要显示
+// ("显得好杂 老人也看不懂这些字啥的")。所以这一页到茶类卡就结束了;资料依据从茶饮详情页进(pages/CareSources),
+// "不能代替治疗"那句茶类页和详情页里各自还留着。
+// "今日一杯"这页不放(2026-12-20 晚用户:"首页有今日一杯就好 养生就不要有了 冲突不好看"):轮播下面原来那张白底小卡去掉了,
+// 只在老人首页有一张(views/CareToday)。
 // 茶饮只用药食同源目录里的材料和普通食物(见 common/CareDB);这一页没有实心按钮,能点的都是卡片和列表行。
 // 卡片在 views/CareCards,配图对照在 common/CarePics。
-// 多端:窗口 ≥ 600vp(折叠屏展开 / 平板 / 电脑)走看板版式(common/Dash:页头 + 轮播通栏 + 茶类 4 列 + 一条"时令一句 / 资料依据"),
+// 多端:窗口 ≥ 600vp(折叠屏展开 / 平板 / 电脑)走看板版式(common/Dash:页头 + 四季轮播 / 四季最火清单 + 茶类一排),
 // 手机竖屏是单栏。断点见 common/FitScale
 import { router } from '@kit.ArkUI';
 import { C, fx, sr } from '../common/Theme';
 import { Fit } from '../common/Fit';
-import { DashPage, QPill } from '../common/Dash';
+import { DashPage, DashCols } from '../common/Dash';
 import { Store } from '../common/Store';
 import { TeaListParams, TeaParams } from '../common/Model';
-import { CareDB, Tea, TeaNeed } from '../common/CareDB';
+import { CareDB, TeaNeed } from '../common/CareDB';
 import { CareCheck } from '../common/CareCheck';
 import { Ic } from '../common/Ui';
-import { CareSeason } from './CareSeason';
+import { CareSeason, SeasonList } from './CareSeason';
 import { NeedCard } from './CareCards';
-import { CareHero } from './CareHero';
-import { Glow, RowItem, Sec, WhiteCard } from '../common/Kit';
-import { SrcParams } from '../pages/CareSources';
+import { Glow, Sec } from '../common/Kit';
 
 @Component
 export struct CareView {
@@ -54,10 +53,6 @@ export struct CareView {
     }, 600);
   }
 
-  private season(): string {
-    return CareDB.seasonNow(new Date().getMonth() + 1);
-  }
-
   // 某个茶类(id = '' 是全部)里,适合这个人群的茶有几款(和茶类页的筛选是同一个口径)
   private countOf(id: string): number {
     let n: number = 0;
@@ -75,19 +70,16 @@ export struct CareView {
     router.pushUrl({ url: 'pages/TeaList', params: p });
   }
 
-  // 资料依据页:teaId = '' 列全部;带了茶饮编号只列这款茶用到的
-  private openSources(teaId: string): void {
-    const p: SrcParams = { teaId: teaId };
-    router.pushUrl({ url: 'pages/CareSources', params: p });
-  }
-
   // ---------------- 茶类卡那一网格的尺寸 ----------------
   private gap(): number {
     return sr(12, 10);
   }
 
-  // 一排放几张:按量到的宽度算,手机两张,平板 / 电脑最多四张
+  // 一排放几张:按量到的宽度算,手机两张,平板 / 电脑最多四张;很宽的电脑窗口(内容 ≥ 1180)八个茶类一排放下
   private cols(): number {
+    if (this.wide() && this.gridW >= fx(1180)) {
+      return 8;
+    }
     return Math.max(2, Math.min(4, Math.floor((this.gridW + this.gap()) / sr(176, 160))));
   }
 
@@ -123,20 +115,6 @@ export struct CareView {
     })
   }
 
-  // 资料依据的入口:只有一行,点进去才看每一条
-  @Builder
-  sourceEntry() {
-    WhiteCard({ list: true }) {
-      RowItem({
-        icon: 'info', title: '资料依据',
-        sub: `${CareDB.sources().length} 份官方文件和指南,点开看出处和网址`,
-        onTap: () => {
-          this.openSources('');
-        }
-      })
-    }
-  }
-
   build() {
     Stack() {
       if (this.wide()) {
@@ -150,35 +128,9 @@ export struct CareView {
     .backgroundColor(C.BG)
   }
 
-  // 时令一句
-  @Builder
-  tipLine() {
-    Text(CareCheck.seasonTip(this.season()))
-      .fontSize(sr(14, 13))
-      .fontColor(C.MUTED)
-      .lineHeight(sr(20, 18))
-      .width('100%')
-      .padding({ left: sr(6, 4), right: sr(6, 4) })
-  }
-
-  // 实话:茶饮不能代替治疗
-  @Builder
-  disclaimer() {
-    Row({ space: sr(8, 6) }) {
-      Ic({ name: 'info', sz: sr(16, 15), color: C.MUTED, sw: 2.2 })
-      Text('茶饮是日常调理,不是药,不能代替治疗。有慢性病、正在吃药、怀孕或哺乳,喝之前先问医生;不舒服持续或加重,请及时就医。')
-        .fontSize(sr(12, 11))
-        .fontColor(C.MUTED)
-        .lineHeight(sr(17, 16))
-        .layoutWeight(1)
-    }
-    .width('100%')
-    .alignItems(VerticalAlign.Top)
-    .padding({ left: sr(6, 4), right: sr(6, 4) })
-  }
-
   // ---------------- 手机竖屏 ----------------
-  // 页头 + 四季轮播 + 今日一杯 + 茶类卡 + 时令一句 + 资料依据入口 + 实话
+  // 页头 + 四季轮播 + 茶类卡。到茶类卡就结束了(下面原来还有时令一句、资料依据入口和一句实话,2026-12-20 用户要求去掉;
+  // 轮播下面那张"今日一杯"白底小卡 2026-12-20 晚也去掉了:首页有一张就够)
   @Builder
   phoneBody() {
     Stack() {
@@ -199,8 +151,6 @@ export struct CareView {
           .width('100%')
 
           CareSeason()
-          // 今日一杯:轮播下面一张白底小卡(2026-12-18 晚从老人首页挪过来的:用户嫌首页那条绿色大卡难看,让它换个页面)
-          CareHero()
 
           Sec({ text: '茶类' }) {
             Row({ space: sr(4, 3) }) {
@@ -216,15 +166,9 @@ export struct CareView {
             })
           }
           this.needCards()
-
-          this.tipLine()
-
-          this.sourceEntry()
-
-          this.disclaimer()
         }
         .width('100%')
-        .padding({ left: sr(16, 16), right: sr(16, 16), top: sr(10, 10), bottom: sr(6, 6) })
+        .padding({ left: sr(16, 16), right: sr(16, 16), top: sr(10, 10), bottom: sr(16, 14) })
       }
       .width('100%')
       .height('100%')
@@ -236,21 +180,19 @@ export struct CareView {
   }
 
   // ---------------- 宽屏(平板 / 电脑):看板版式 ----------------
-  // 页头(右上"资料依据")+ 四季轮播通栏 + 茶类(4 列)+ 一条"时令一句 | 资料依据" + 实话。
-  // 2026-12-18 去掉了左右分栏:右栏原来那几张卡挪走以后只剩两三行,分两栏会空一大块(用户嫌宽屏版式不整齐)
+  // 2026-12-20 晚重排(用户说"多端适配还是很难看 特别是养生页面";原来是轮播通栏 + 今日一杯 + 茶类 4 列,整块限宽 1100 居中、又扁又空):
+  //   · 很宽的窗口(≥ 1200):上面一行左边四季轮播(加高)、右边"四季最火"清单(四季各一行,见 views/CareSeason 的 SeasonList),两栏底边对齐;
+  //     下面"茶类"八个茶类一排。整页不用滚动就看得全
+  //   · 平板(600 ~ 1199):轮播通栏 + 茶类最多 4 列两排
+  // 到茶类就结束了(页头右上的"资料依据"和最下面那条"时令一句 | 资料依据"2026-12-20 按用户要求去掉了)
   private wide(): boolean {
     return this.areaW >= Fit.BREAK_MD;
   }
 
-  // 页头右上的"资料依据"(宽屏)。注意:给 DashPage 的 right 传的函数里只能调 @Builder 方法,直接写 QPill({...}) 会在运行时崩
-  // (class constructor cannot called without 'new',编译查不出来;2026-12-18 在模拟器上踩过)
-  @Builder
-  wideHead() {
-    QPill({
-      label: '资料依据', icon: 'info', onTap: () => {
-        this.openSources('');
-      }
-    })
+  // 够不够宽到能把轮播和四季清单左右分开。右栏至少要有 310 左右("四季最火"每行 = 72 的小图 + 季节小标 + 一句功效);
+  // 1100 宽的窗口试过,右栏只有 300、功效被截成"清肝明目、滋…",所以 1200 以下还是轮播通栏
+  private split(): boolean {
+    return this.areaW >= 1200;
   }
 
   @Builder
@@ -260,7 +202,6 @@ export struct CareView {
       sub: CareCheck.dateLine(new Date()),
       avatar: (this.role === 'elder' ? Store.elderName() : Store.familyName()).substring(0, 1),
       right: (): void => {
-        this.wideHead();
       },
       content: (): void => {
         this.wideMain();
@@ -268,75 +209,66 @@ export struct CareView {
     })
   }
 
+  // 左栏:四季轮播(加高)。给 DashCols 的槽要包一层箭头函数,里面只调 @Builder 方法(见 common/Dash 文件头)
   @Builder
-  wideMain() {
-    Column({ space: fx(14) }) {
-      CareSeason()
-      // 今日一杯:轮播下面一张白底小卡(和手机版同一个组件)
-      CareHero()
+  seasonSlot() {
+    CareSeason({ tall: true })
+  }
 
-      // 茶类:标题 + 右上"全部 ›"
-      Row() {
-        Text('茶类')
-          .fontSize(sr(17, 16))
+  // 右栏:"四季最火"清单
+  @Builder
+  seasonListSlot() {
+    SeasonList()
+  }
+
+  // 茶类:标题 + 右上"全部 ›"
+  @Builder
+  needHead() {
+    Row() {
+      Text('茶类')
+        .fontSize(sr(17, 16))
+        .fontWeight(FontWeight.Bold)
+        .fontColor(C.MUTED)
+      Blank()
+      Row({ space: fx(3) }) {
+        Text(`全部 ${this.countOf('')} 款`)
+          .fontSize(sr(14, 13))
           .fontWeight(FontWeight.Bold)
-          .fontColor(C.MUTED)
-        Blank()
-        Row({ space: fx(3) }) {
-          Text(`全部 ${this.countOf('')} 款`)
-            .fontSize(sr(14, 13))
-            .fontWeight(FontWeight.Bold)
-            .fontColor(C.PRIMARY_DK)
-          Ic({ name: 'right', sz: sr(15, 14), color: C.PRIMARY_DK, sw: 2.6 })
-        }
-        .padding({ left: fx(6), top: fx(6), bottom: fx(6) })
-        .onClick(() => {
-          this.openTeaList('');
-        })
+          .fontColor(C.PRIMARY_DK)
+        Ic({ name: 'right', sz: sr(15, 14), color: C.PRIMARY_DK, sw: 2.6 })
       }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-      this.needCards()
-      // 一条两块,一样高:左边时令一句(占满剩下的宽),右边资料依据入口(按内容宽)
-      Row({ space: fx(14) }) {
-        Row({ space: fx(8) }) {
-          Ic({ name: 'sun', sz: fx(18), color: C.CARE_TX, sw: 2.4 })
-          Text(CareCheck.seasonTip(this.season()))
-            .fontSize(fx(14))
-            .fontColor(C.MUTED)
-            .lineHeight(fx(20))
-            .layoutWeight(1)
-        }
-        .layoutWeight(1)
-        .constraintSize({ minHeight: fx(56) })
-        .padding({ left: fx(16), right: fx(16), top: fx(10), bottom: fx(10) })
-        .borderRadius(18)
-        .backgroundColor(C.CARD)
-
-        Row({ space: fx(6) }) {
-          Ic({ name: 'info', sz: fx(18), color: C.MUTED, sw: 2.2 })
-          Text(`资料依据 · ${CareDB.sources().length} 份`)
-            .fontSize(fx(14))
-            .fontWeight(FontWeight.Bold)
-            .fontColor(C.TEXT)
-          Ic({ name: 'right', sz: fx(16), color: C.CHEV, sw: 2.4 })
-        }
-        .height(fx(56))
-        .padding({ left: fx(16), right: fx(12) })
-        .borderRadius(18)
-        .backgroundColor(C.CARD)
-        .onClick(() => {
-          this.openSources('');
-        })
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
-      this.disclaimer()
+      .padding({ left: fx(6), top: fx(6), bottom: fx(6) })
+      .onClick(() => {
+        this.openTeaList('');
+      })
     }
     .width('100%')
-    // 整块最宽 1100、居中:很宽的窗口里轮播和茶类卡左右对齐、两边留一样的白,不要让卡片铺满整屏(用户嫌宽屏版式不整齐)
-    .constraintSize({ maxWidth: fx(1100) })
+    .alignItems(VerticalAlign.Center)
+  }
+
+  @Builder
+  wideMain() {
+    Column({ space: fx(16) }) {
+      if (this.split()) {
+        // 两栏一样高是定好的:轮播量出高度写进 AppStorage,右边那张清单照着这个高度排(见 views/CareSeason 的 SeasonList)。
+        // 这里不用 equal(2026-12-21 凌晨去掉):equal 要再量两栏、给矮的补卡底,和清单那边互相等着量尺寸,偶尔卡在中间状态 ——
+        // 轮播底下多出一大块空白、下面的茶类被顶出窗口
+        DashCols({
+          ratio: 2,
+          left: (): void => {
+            this.seasonSlot();
+          },
+          right: (): void => {
+            this.seasonListSlot();
+          }
+        })
+      } else {
+        CareSeason()
+      }
+      this.needHead()
+      this.needCards()
+    }
+    .width('100%')
     .alignItems(HorizontalAlign.Start)
   }
 }

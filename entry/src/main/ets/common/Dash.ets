@@ -72,7 +72,14 @@ export struct SideNav {
   @Prop name: string = '';          // 底部头像旁边的名字
   onPick: (idx: number) => void = (idx: number): void => {
   };
+  // 导航项下面、底部头像上面再放的一块(比如茶类页在这里放一组茶类,2026-12-21 凌晨用户说"旁边一定要留白吗")。
+  // 只在宽屏(带文字的那一版侧栏)显示;窄一档的侧栏只有图标,放不下
+  @BuilderParam extra: () => void = this.none;
   @StorageLink('fitAreaW') areaW: number = 0;
+
+  @Builder
+  none() {
+  }
 
   private lg(): boolean {
     return Fit.isLg(this.areaW);
@@ -90,7 +97,7 @@ export struct SideNav {
   }
 
   private itemSh(idx: number): ShadowOptions {
-    return this.on(idx) ? { radius: fx(14), color: 'rgba(30,60,140,0.22)', offsetY: fx(5) } : shNone();
+    return this.on(idx) ? { radius: fx(14), color: 'rgba(18,150,128,0.26)', offsetY: fx(5) } : shNone();
   }
 
   // 品牌标:和桌面图标同一个样子(青绿底 + 白茶杯;2026-12-18 主体转到养生时一起换的,原来是蓝底盾牌)。
@@ -185,7 +192,7 @@ export struct SideNav {
         Row({ space: fx(10) }) {
           this.brandMark()
           Column({ space: fx(1) }) {
-            Text('颐安守护')
+            Text('颐养四季')
               .fontSize(sr(17, 16))
               .fontWeight(FontWeight.Bold)
               .fontColor(C.TEXT)
@@ -214,6 +221,10 @@ export struct SideNav {
         }, (it: NavItem, idx: number) => `${idx}-${it.icon}-${it.label}`)
       }
       .width('100%')
+
+      if (this.lg()) {
+        this.extra()
+      }
 
       Blank()
 
@@ -837,6 +848,8 @@ export struct SubPage {
   onPick: (idx: number) => void = (idx: number): void => {
   };
   @BuilderParam content: () => void = this.none;
+  // 放进左侧导航栏的一块(导航项下面;只有 ≥ 840vp 带文字的侧栏才显示)。茶类页 / 茶饮详情页用它放一组茶类(views/TeaSide)
+  @BuilderParam side: () => void = this.none;
   @StorageLink('fitAreaW') areaW: number = 0;
 
   @Builder
@@ -854,6 +867,9 @@ export struct SubPage {
             name: this.name,
             onPick: (idx: number): void => {
               this.onPick(idx);
+            },
+            extra: (): void => {
+              this.side();
             }
           })
           Row() {

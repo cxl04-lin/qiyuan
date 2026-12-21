@@ -2,7 +2,7 @@
 //   · BoxPhoto.usable(path): 这张照片在这台手机上还在不在。药品名单会同步到另一台手机,照片文件不会跟过去
 //     (两台手机之间的中转站单个包最大 64KB,塞不进照片),所以另一台上显示的是药丸图标
 //   · BoxPhoto.decode(path, longSide): 用系统的图片库把沙箱里的照片解成一张长边不超过 longSide 像素的小图
-//   · MedPhoto: 一块圆角小图。有照片显示照片;没有(或解不开)就显示画出来的通用药盒(MedBox)
+//   · MedPhoto: 一块圆角小图。有照片显示照片;没有(或解不开)就显示"药盒照"(MedPics 里按药名定的那一张),药名印在盒面上
 // 为什么要自己解:系统的 Image 组件直接给它沙箱路径(“/data/storage/el2/base/haps/…/x.jpg”),在这台 Mate 60 Pro
 // (API 26)上什么都不显示,也不报错(2026-12-18 真机上看到的:用药页的小图块是空的)。认字那一步(OnDeviceDrugAI /
 // BoxOcr.readText)一直是用图片库把同一个文件解开的,能行,所以显示也走同一条路。
@@ -10,7 +10,6 @@ import { image } from '@kit.ImageKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { C } from './Theme';
 import { MedPics } from './MedPics';
-import { MedBox, MedBoxTone } from './MedBox';
 
 export class BoxPhoto {
   // 相机拍的那一张的来源名(ImportedPhoto.sourceName)
@@ -90,13 +89,11 @@ export class BoxPhoto {
   }
 }
 
-// 一块药盒小图。path 是照片在本机的文件路径;没有、或者解不开,就显示画出来的通用药盒(MedBox:按剂型配色,盒面上印这种药的名字)。
-// (2026-12-18 用户要求:"药品图片可以用真实的吗 就不是要我拍了才显示 而是他本来就有"——以前没照片时这里是一个药丸图标;
-//  先换成按剂型的实拍图,2026-12-19 凌晨用户又说"这个药品的图片还是好难看 能不能是那种药盒那种图片"——实拍的药盒都印着品牌名,
-//  免费图库里没有能用的,所以改成画的药盒。MedPics 里那批按剂型的实拍图和 pickOf 的分配逻辑都留着没删,想换回去把 MedBox 那一行换回
-//  Image(this.pick >= 0 ? MedPics.picAt(this.name, this.pick) : MedPics.picOf(this.name)) 即可)
-// (2026-12-18 用户要求:"药品图片可以用真实的吗 就是不是要我拍了才显示 而是他本来就有"——以前没照片时这里是一个药丸图标)
-// d = 高度(vp);fill = false 时是一块 d×d 的方块,fill = true 时宽度撑满、高度是 d(添加页顶上那一条)
+// 一块药盒小图。path 是照片在本机的文件路径;没有、或者解不开,就显示"药盒照"(MedPics:同一种药固定一张,名单里各不相同),
+// 并把药名印在盒面留白的那一块上(下面的 shotBox)。完整的来龙去脉见 common/MedPics 文件头。
+// (2026-12-18 以前没照片时这里是一个药丸图标;之后换过散装药片实拍图 → 画出来的药盒 MedBox(文件已挪到 backup)→ 样机药盒实拍 →
+//  现在的真药盒照片 + 印上药名,每一版都是用户看了说不好看之后改的)
+// d = 高度(vp);fill = false 时是一块 d×d 的方块,fill = true 时宽度撑满、高度是 d(添加页顶上那一条,只在有照片时用)
 @Component
 export struct MedPhoto {
   @Prop @Watch('onPath') path: string = '';
@@ -110,6 +107,8 @@ export struct MedPhoto {
   @Prop ringWidth: number = 0;
   // 解出来的小图。系统 Image 直接给沙箱路径不出图,所以自己解(见文件头)
   @State pm: image.PixelMap | null = null;
+  @State iw: number = 0;                  // 这块小图量到的宽高(vp):药盒照是正方形的,药名那一块要按它换算位置
+  @State ih: number = 0;
   @State failed: boolean = true;
   private job: number = 0;                  // 每次重新解码加一;回来时对不上,说明这已经是过期的那一次
 
@@ -172,13 +171,100 @@ export struct MedPhoto {
     return this.round ? 999 : this.d * 0.34;
   }
 
+  // 用哪一张药盒照(MedPics.SHOTS 的序号):外面按名单排好了就用排好的,否则按药名算
+  private k(): number {
+    return MedPics.shotAt(this.name, this.pick);
+  }
+
+  // 印在盒面上的药名:去掉括号里的备注("…(按医嘱)"、剂量),压成一行
+  private label(): string {
+    return this.name.replace(/[（(][^）)]*[）)]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  // 药名那一块在图里的位置(左、上、宽、高,都是整张图的 0 ~ 1)
+  private lab(): number[] {
+    return MedPics.labelAt(this.k());
+  }
+
+  // 药名那一块在这块小图里的宽和高(vp)。药盒照是正方形的,按 Cover 的办法铺:边长取小图的长边,居中、多出来的裁掉
+  private labSize(): number[] {
+    const s: number = Math.max(this.iw > 0 ? this.iw : this.d, this.ih > 0 ? this.ih : this.d);
+    const l: number[] = this.lab();
+    return [(l[2] - l[0]) * s, (l[3] - l[1]) * s];
+  }
+
+  // 字号的上限 / 下限(vp,不跟系统字号走):最大就是留白那么高,放不下就折成两行、再缩字号(见 shotBox 里的说明)
+  private fMax(): string {
+    return `${Math.max(6, Math.round(this.labSize()[1] * 10) / 10)}vp`;
+  }
+
+  private fMin(): string {
+    return `${Math.max(3, Math.round(this.labSize()[1] * 0.22 * 10) / 10)}vp`;
+  }
+
+  // 药盒照:真药盒的底 + 印上去的药名。整块裁成小图自己的圆角
+  @Builder
+  shotBox() {
+    Stack() {
+      Image(MedPics.SHOTS[this.k()])
+        .width('100%')
+        .height('100%')
+        .objectFit(ImageFit.Cover)
+        .draggable(false)
+      if (this.label().length > 0) {
+        Column() {
+          Text(this.label())
+            .width('100%')
+            .height('100%')
+            .fontSize(this.fMax())
+            .maxFontSize(this.fMax())
+            .minFontSize(this.fMin())
+            .maxLines(2)
+            // 先把行数用满(最多两行)再缩字号:长名字折成两行、字才大;MIN_FONT_SIZE_FIRST 会缩成一行小字
+            .heightAdaptivePolicy(TextHeightAdaptivePolicy.MAX_LINES_FIRST)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#1B1D22')
+            .textAlign(TextAlign.Center)
+            .align(Alignment.Center)
+        }
+        .width(this.labSize()[0])
+        .height(this.labSize()[1])
+        .position(this.labPos())
+        .justifyContent(FlexAlign.Center)
+        .hitTestBehavior(HitTestMode.None)
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .borderRadius(this.r())
+    .clip(true)
+    .onAreaChange((_old: Area, now: Area): void => {
+      const w: number = Number(now.width);
+      const h: number = Number(now.height);
+      if (w > 0 && (w !== this.iw || h !== this.ih)) {
+        this.iw = w;
+        this.ih = h;
+      }
+    })
+  }
+
+  // 药名那一块的左上角在这块小图里的位置(vp)
+  private labPos(): Position {
+    const w: number = this.iw > 0 ? this.iw : this.d;
+    const h: number = this.ih > 0 ? this.ih : this.d;
+    const s: number = Math.max(w, h);
+    const l: number[] = this.lab();
+    const p: Position = { x: (w - s) / 2 + l[0] * s, y: (h - s) / 2 + l[1] * s };
+    return p;
+  }
+
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Column()
         .width('100%')
         .height('100%')
         .borderRadius(this.r())
-        .backgroundColor(this.pm !== null ? C.MED_T : MedBoxTone.tintOf(this.name))
+        .backgroundColor(C.MED_T)
       if (this.pm !== null) {
         Image(this.pm)
           .width('100%')
@@ -187,8 +273,8 @@ export struct MedPhoto {
           .objectFit(ImageFit.Cover)
           .draggable(false)
       } else if (!BoxPhoto.usable(this.path)) {
-        // 这台手机上没有这种药的照片(没拍过,或者名单是从另一台手机同步过来的):显示画出来的药盒(见文件头的说明)
-        MedBox({ name: this.name, d: this.d })
+        // 这台手机上没有这种药的照片(没拍过,或者名单是从另一台手机同步过来的):显示药盒照,药名印在盒面上(见文件头的说明)
+        this.shotBox()
       }
       if (this.ringWidth > 0 && this.ringColor !== '') {
         Column()

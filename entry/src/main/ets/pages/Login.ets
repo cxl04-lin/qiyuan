@@ -136,7 +136,7 @@ struct Login {
     // + 系统通知中心留档(下拉可见)。说明:这是本应用模拟的短信提醒——鸿蒙不允许第三方应用读取或
     // 发送真实短信,要收到真短信需要后台接入短信服务(见 server/server.py 的说明)
     const sms: NoticeData = Notice.make('新短信 · 1069053571',
-      `【颐安】您的验证码为 ${this.realCode}，10分钟内有效，请勿泄露给他人。`, 'sms', '短信', 12000);
+      `【颐养四季】您的验证码为 ${this.realCode}，10分钟内有效，请勿泄露给他人。`, 'sms', '短信', 12000);
     sms.actionLabel = '填入';
     sms.onAction = (): void => {
       this.code = this.realCode;
@@ -258,7 +258,7 @@ struct Login {
         Orb({ sz: fx(56) })
         Column({ space: 5 }) {
           Row({ space: 8 }) {
-            Text('欢迎使用颐安')
+            Text('欢迎使用颐养四季')
               .fontSize(fx(24))
               .fontWeight(FontWeight.Bold)
               .fontColor(C.TEXT)

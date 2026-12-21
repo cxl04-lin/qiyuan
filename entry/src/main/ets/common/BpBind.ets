@@ -1,6 +1,6 @@
 // 米家血压计的绑定信息(设备地址 + 密钥),存本机、换账号也不变:每个键用 PersistentStorage 落盘,进程里只绑一次。
 // 规矩同 UserPrefs:同一个键反复 persistProp 会用磁盘上的旧值盖掉刚写的新值,所以 ensure() 只绑第一次;之后只改 AppStorage,系统自动写盘。
-// 密钥是使用者自己小米账号里这台设备的 bindkey,只存在这台手机上,不传给任何人(颐安守护的服务器也不传)
+// 密钥是使用者自己小米账号里这台设备的 bindkey,只存在这台手机上,不传给任何人(颐养四季的服务器也不传)
 export class BpBind {
   private static bound: boolean = false;
 

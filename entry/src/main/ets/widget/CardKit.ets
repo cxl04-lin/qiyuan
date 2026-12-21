@@ -7,22 +7,22 @@
 export class K {
   // 下面的色值和 common/Theme.ets 里同名的 C.* 一一对应(卡片进程里不引 Theme,这里各存一份;改主题时两边一起改)
   static readonly TEXT: string = '#17223B';        // 正文
-  static readonly MUTED: string = '#76839E';       // 说明文字
-  static readonly CHEV: string = '#B4BDCE';        // 更淡的一级(空状态里的加号)
+  static readonly MUTED: string = '#6E7C79';       // 说明文字
+  static readonly CHEV: string = '#B3BFB9';        // 更淡的一级(空状态里的加号)
   static readonly WHITE: string = '#FFFFFF';
-  static readonly AVATAR_BG: string = '#EEF2F8';   // 浅灰底(“提醒吃药”)
-  static readonly PRIMARY: string = '#2F7BFF';
-  static readonly PRIMARY_DK: string = '#1B5AE3';
-  static readonly TINT: string = '#E6EFFF';        // 品牌浅底
+  static readonly AVATAR_BG: string = '#E8F5F1';   // 浅灰底(“提醒吃药”)
+  static readonly PRIMARY: string = '#12A88E';
+  static readonly PRIMARY_DK: string = '#0A8A73';
+  static readonly TINT: string = '#E1F6F0';        // 品牌浅底
   static readonly OK: string = '#16A34A';          // 正常
   static readonly WARN_TX: string = '#A35C00';     // 偏高 / 需要留意:文字
   static readonly MED: string = '#12B981';         // 用药绿
   static readonly MED_T: string = '#DFF7EC';       // 用药绿浅底
   static readonly MED_TX: string = '#07875F';      // 用药绿文字
   static readonly MED_TRACK: string = 'rgba(18,185,129,0.16)';   // 进度环没走到的部分
-  static readonly BP: string = '#2F7BFF';          // 血压蓝(趋势线)
-  static readonly BP_T: string = '#E5EFFF';
-  static readonly BP_TX: string = '#1F62E0';       // 血压大数字
+  static readonly BP: string = '#2E86C1';          // 血压蓝(趋势线)
+  static readonly BP_T: string = '#E6F1FA';
+  static readonly BP_TX: string = '#1F6C9E';       // 血压大数字
   static readonly HEART_T: string = '#FFE9EE';     // 心率浅底
   static readonly HEART_TX: string = '#E8385F';
   static readonly SOS: string = '#FF4D4F';         // 求助红
@@ -92,7 +92,7 @@ export function pillBg(kind: string): LinearGradientOptions {
     return { angle: 135, colors: [['#1CC793', 0], ['#079D6B', 1]] };
   }
   if (kind === 'brand') {
-    return { angle: 135, colors: [['#4F9BFF', 0], ['#2A66F4', 1]] };
+    return { angle: 135, colors: [['#3FCFB0', 0], ['#0B8C74', 1]] };
   }
   const c: string = kind === 'red' ? K.SOS_T : (kind === 'medsoft' ? K.MED_T : (kind === 'blue' ? K.TINT : K.AVATAR_BG));
   return { angle: 135, colors: [[c, 0], [c, 1]] };
@@ -107,10 +107,10 @@ export function pillFg(kind: string): string {
 
 export function pillShadow(kind: string): ShadowOptions {
   if (kind === 'med') {
-    return { radius: 10, color: 'rgba(16,185,129,0.26)', offsetY: 4 };
+    return { radius: 10, color: 'rgba(18,150,128,0.28)', offsetY: 4 };
   }
   if (kind === 'brand') {
-    return { radius: 14, color: 'rgba(30,60,140,0.18)', offsetY: 6 };
+    return { radius: 14, color: 'rgba(18,150,128,0.18)', offsetY: 6 };
   }
   return { radius: 0, color: 'rgba(0,0,0,0)', offsetY: 0 };
 }
@@ -243,7 +243,7 @@ export struct CardTile {
   }
 }
 
-// ---------- 伙伴形象:蓝色小球 + 眼睛 + 腮红 + 笑(和 App 里的“颐安助手”是同一个角色) ----------
+// ---------- 伙伴形象:蓝色小球 + 眼睛 + 腮红 + 笑(和 App 里的“颐养助手”是同一个角色) ----------
 @Component
 export struct CardBuddy {
   @Prop d: number = 34;

@@ -1,0 +1,326 @@
+[
+ {
+  "file": "medbox_flat_side_blue.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_side_green.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_side_red.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_side_orange.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_side_purple.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_side_teal.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_band_blue.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_flat_band_green.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_flat_band_red.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_flat_band_orange.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_flat_band_purple.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_flat_band_teal.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_flat_block_blue.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_block_green.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_block_red.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_block_orange.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_block_purple.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_flat_block_teal.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_side_blue.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_side_green.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_side_red.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_side_orange.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_side_purple.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_side_teal.jpg",
+  "label": [
+   0.3436,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_band_blue.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_tilt_band_green.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_tilt_band_red.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_tilt_band_orange.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_tilt_band_purple.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_tilt_band_teal.jpg",
+  "label": [
+   0.0859,
+   0.3768,
+   0.9279,
+   0.6438
+  ]
+ },
+ {
+  "file": "medbox_tilt_block_blue.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_block_green.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_block_red.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_block_orange.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_block_purple.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ },
+ {
+  "file": "medbox_tilt_block_teal.jpg",
+  "label": [
+   0.2148,
+   0.2357,
+   0.9279,
+   0.6008
+  ]
+ }
+]

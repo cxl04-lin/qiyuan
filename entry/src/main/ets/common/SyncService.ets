@@ -27,6 +27,7 @@ export interface SyncEvent {
   type: string;   // alert / chat / message / contacts / alert_done / guard
   ts: number;
   payload: string;
+  elderId?: string;   // 发送方当时说的是哪位老人(对面绑了几位老人时靠它分清;旧版 App 没有这一项)
 }
 
 export class SyncService {
@@ -199,8 +200,38 @@ export class SyncService {
       role: SyncService.currentRole(),
       type: type,
       ts: Date.now(),
-      payload: payload
+      payload: payload,
+      elderId: SyncService.activeElderId()
     };
+  }
+
+  // 这台手机当前查看的老人编号(同步事件带上它,对面才分得清说的是哪位老人;没有档案时是空的)
+  private static activeElderId(): string {
+    const id: string = (AppStorage.get('activeElderId') as string) ?? '';
+    if (id.length > 0) {
+      return id;
+    }
+    const list: ElderProfile[] = (AppStorage.get('boundElders') as ElderProfile[]) ?? [];
+    return list.length > 0 ? list[0].id : '';
+  }
+
+  // 这条消息说的是不是当前查看的这位老人(没带老人编号的旧消息算)
+  private static aboutActiveElder(msg: CmdMessage): boolean {
+    return msg.elderId === undefined || msg.elderId.length === 0 ||
+      msg.elderId === SyncService.activeElderId();
+  }
+
+  // 另一台设备发来的告警 / 助手对话:由数据层判断是不是别的老人的(是就记到那位老人的快照里,返回 true,
+  // 这里就不再往当前这位老人的数据里记;见 Store.init 里的登记)
+  private static alertHandler: ((elderId: string | undefined, a: Alert) => boolean) | null = null;
+  private static chatHandler: ((elderId: string | undefined, m: ChatMsg) => boolean) | null = null;
+
+  static setAlertHandler(h: ((elderId: string | undefined, a: Alert) => boolean) | null): void {
+    SyncService.alertHandler = h;
+  }
+
+  static setChatHandler(h: ((elderId: string | undefined, m: ChatMsg) => boolean) | null): void {
+    SyncService.chatHandler = h;
   }
 
   // 点对点消息:本地按 toRole 双写 + MQTT 转发
@@ -427,6 +458,11 @@ export class SyncService {
         a.type === 'gas' || a.type === 'fire' || a.type === 'smoke') {
         return;
       }
+      // 说的是另一位老人(家人端正看着李爷爷,老人手机上传来的是张奶奶的告警):记到那位老人自己的快照里,
+      // 不往当前这位老人的告警里塞
+      if (SyncService.alertHandler !== null && SyncService.alertHandler(ev.elderId, a)) {
+        return;
+      }
       const alerts: Alert[] = (AppStorage.get('alerts') as Alert[]) ?? [];
       AppStorage.set('alerts', [a].concat(alerts));
     } else if (ev.type === 'chat') {
@@ -434,6 +470,10 @@ export class SyncService {
       try {
         m = JSON.parse(ev.payload) as ChatMsg;
       } catch (e) {
+        return;
+      }
+      // 同上:另一位老人的对话记到那位老人的快照里
+      if (SyncService.chatHandler !== null && SyncService.chatHandler(ev.elderId, m)) {
         return;
       }
       const chats: ChatMsg[] = (AppStorage.get('chats') as ChatMsg[]) ?? [];
@@ -444,6 +484,10 @@ export class SyncService {
         msg = JSON.parse(ev.payload) as CmdMessage;
       } catch (e) {
         return;
+      }
+      // 这条消息说的是哪位老人:消息自己带了就用它的,没带(对面的 App 是旧版)用这条同步事件带的
+      if ((msg.elderId === undefined || msg.elderId.length === 0) && ev.elderId !== undefined) {
+        msg.elderId = ev.elderId;
       }
       // 跨设备收到的家人周报:仅当发给当前家人(或同老人未指定收件人)时才标记"收到"并弹窗
       if (msg.kind === 'report') {
@@ -457,7 +501,8 @@ export class SyncService {
         if (msg.fromRole === SyncService.currentRole()) {
           msg = {
             id: msg.id, kind: msg.kind, fromRole: 'other_family', toRole: msg.toRole,
-            fromName: msg.fromName, text: msg.text, time: msg.time, read: false, status: msg.status
+            fromName: msg.fromName, text: msg.text, time: msg.time, read: false, status: msg.status,
+            elderId: msg.elderId
           };
         }
       }
@@ -473,14 +518,21 @@ export class SyncService {
           if (msg.kind === 'reminder' && msg.toRole === 'elder' && speak !== null) {
             speak(msg.text);
           }
-          SyncService.notify(msg);
+          // 家人端正看着另一位老人时,那位老人的吃药打卡 / 提醒只留档、不弹横幅(切过去时在消息中心里能看到);
+          // 紧急呼救和来电不分是哪位老人的,照弹
+          if (msg.kind === 'sos' || msg.kind === 'call' || SyncService.aboutActiveElder(msg)) {
+            SyncService.notify(msg);
+          }
         }
       }
     }
   }
 
-  // 把 ai 消息里的问答拆成两条 ChatMsg 追加到 chats(去重靠文本)
+  // 把 ai 消息里的问答拆成两条 ChatMsg 追加到 chats(去重靠文本)。说的是另一位老人的问答不记到当前这位的对话里
   private static applyAiChat(msg: CmdMessage): void {
+    if (!SyncService.aboutActiveElder(msg)) {
+      return;
+    }
     const marker: string = '\n答:';
     const at: number = msg.text.indexOf(marker);
     if (at < 0) {
@@ -679,13 +731,14 @@ export class SyncService {
       text: content,
       time: SyncService.nowFull(),
       read: false,
-      status: 'incoming'
+      status: 'incoming',
+      elderId: owner !== null ? owner.id : ''
     };
     SyncService.saveLocal(msg);
     SyncService.notify(msg);   // 主界面收到后弹页面顶部横幅,并写一条系统通知
     // 当前不在主界面时(没有页面接住上面那条消息)也要进系统通知中心:这里补发同一条,
     // 提醒中心会对短时间内内容相同的通知自动去重,不会出现两条
-    Notice.systemNotify(`【颐安守护】${labelTitle}`, content, urgent ? 'sos' : 'env',
+    Notice.systemNotify(`【颐养四季】${labelTitle}`, content, urgent ? 'sos' : 'env',
       severe ? '环境异常 · 已提醒多次' : (urgent ? '环境异常提醒' : '居家环境提示'));
   }
 

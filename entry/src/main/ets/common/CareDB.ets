@@ -674,6 +674,46 @@ export class CareDB {
     return warm > 0 ? '偏温' : (warm < 0 ? '偏凉' : '平和');
   }
 
+  // ---------- 茶类的颜色 ----------
+  // 2026-12-20 晚用户说"茶类颜色不要看起来都是统一的 看起来很怪":一个茶类一个颜色。茶饮详情页的茶类小标、茶类页的筛选、
+  // 养生页茶类卡上的款数都用它。写死的十六进制颜色(不是资源):它们都压在白底或照片上,深色模式里也这样用
+  static toneOf(id: string): string {
+    switch (id) {
+      case 'qixue':
+        return '#D9483B';      // 养气血:红
+      case 'pilao':
+        return '#B9651E';      // 解疲累:橙棕
+      case 'shuimian':
+        return '#7058D6';      // 睡得稳:靛紫
+      case 'wei':
+        return '#C7971A';      // 脾胃好:金黄
+      case 'yanmu':
+        return '#2C9A62';      // 眼睛亮:绿
+      case 'hou':
+        return '#2A8FD4';      // 嗓子润:天蓝
+      case 'xinqing':
+        return '#D9578F';      // 心情好:玫红
+      default:
+        return '#0E9E96';      // 全部茶饮:养生的青绿
+    }
+  }
+
+  // 同一个颜色冲淡的底色(约 13% 不透明,压在白卡上是一层很淡的色)。
+  // ArkUI 的八位十六进制是 #AARRGGBB(透明度在前):写成 #RRGGBBAA 会被当成另一种深色(2026-12-20 晚在模拟器上看到选中的那一行变成深褐色)
+  static tintOf(id: string): string {
+    return `#22${CareDB.toneOf(id).substring(1)}`;
+  }
+
+  // 同一个颜色加深、基本不透明(横幅底下的渐变用)
+  static deepOf(id: string): string {
+    return `#D9${CareDB.toneOf(id).substring(1)}`;
+  }
+
+  // "偏温 / 平和 / 偏凉"小标的颜色:偏温偏橙、偏凉偏蓝、平和是养生的青绿
+  static warmTone(warm: number): string {
+    return warm > 0 ? '#C96A12' : (warm < 0 ? '#2A8FD4' : '#0E9E96');
+  }
+
   // ---------- 茶饮 × 在吃的药 ----------
   // 一种药(用它在药库里的标签)和一款茶对得上的所有提醒(每味材料最多一条)。medTags 来自 DrugInfo.tags
   static cautionsForTags(t: Tea, medName: string, medTags: string[]): MedCaution[] {

@@ -1,7 +1,7 @@
 // 语音播报播放器:三条路,前面的不通走后面的
 //   ① 系统语音合成(Core Speech Kit 的 textToSpeech):手机自带的离线中文引擎,不依赖电脑,能念完整的药名;
 //      extraParams 里带 isBackStage = true。注意 App 退到后台一小会儿就被系统暂停(鸿蒙不允许靠静音音频流保活),
-//      所以提醒只在颐安开着(或刚退到后台那一小会儿)时才播得出来
+//      所以提醒只在颐养四季开着(或刚退到后台那一小会儿)时才播得出来
 //   ② 电脑上的语音服务 /api/tts(Windows 离线中文语音合成,16k/16bit/单声道 PCM)
 //      → @kit.AudioKit AudioRenderer 经扬声器播放
 //   ③ App 里内置的离线录音(rawfile/voice_remind.wav、voice_all_taken.wav,用 zc-make-clips.ps1 生成):
@@ -129,6 +129,11 @@ export class SpeechPlayer {
     const l: textToSpeech.SpeakListener = {
       onStart: (requestId: string, response: textToSpeech.StartResponse): void => {
         hilog.info(DOMAIN, TAG, 'tts start %{public}s', requestId);
+        if (!SpeechPlayer.pending.has(requestId)) {
+          // 这一句还没真正开口就被 stop() 取消了(用户点了别的页面):那时引擎还没开始播,stop 可能被它当成"没东西可停",
+          // 结果过一会儿照样整句念出来。所以等它一开口就再掐一次
+          SpeechPlayer.hush('cancelled line just started');
+        }
       },
       onComplete: (requestId: string, response: textToSpeech.CompleteResponse): void => {
         // type 1 = 播放完成(0 只是合成完成)
@@ -194,17 +199,38 @@ export class SpeechPlayer {
     return SpeechPlayer.playing;
   }
 
+  // 让系统语音引擎停下来(它的 stop 是同步接口,回得很快;真正不出声是引擎内部的事,记一笔日志好对时间)。
+  // 失败也不影响别的
+  private static hush(why: string): void {
+    const e: textToSpeech.TextToSpeechEngine | null = SpeechPlayer.engine;
+    if (e === null) {
+      return;
+    }
+    const at: number = Date.now();
+    try {
+      e.stop();
+      hilog.info(DOMAIN, TAG, 'tts stop returned (%{public}s) in %{public}d ms', why, Date.now() - at);
+    } catch (err) {
+      // 引擎正忙等情况:忽略
+      hilog.warn(DOMAIN, TAG, 'tts stop threw (%{public}s)', why);
+    }
+  }
+
   // 停止当前播报(切换页面 / 用户再次点击时调用)
   static stop(): void {
-    SpeechPlayer.seq = SpeechPlayer.seq + 1;
+    const busy: boolean = SpeechPlayer.playing || SpeechPlayer.pending.size > 0;
+    const myStop: number = SpeechPlayer.seq + 1;
+    SpeechPlayer.seq = myStop;
     SpeechPlayer.playing = false;
     SpeechPlayer.settleAll();
-    if (SpeechPlayer.engine !== null) {
-      try {
-        SpeechPlayer.engine.stop();
-      } catch (e) {
-        // 引擎正忙等情况:忽略
-      }
+    SpeechPlayer.hush('stop');
+    if (busy) {
+      // 兜底:刚开口时收到的 stop 有的引擎不认,过 200 毫秒再停一次。这期间要是又开始念新的一句(seq 变了),就不再多停
+      setTimeout((): void => {
+        if (SpeechPlayer.seq === myStop) {
+          SpeechPlayer.hush('stop again');
+        }
+      }, 200);
     }
     const r: audio.AudioRenderer | null = SpeechPlayer.renderer;
     SpeechPlayer.renderer = null;

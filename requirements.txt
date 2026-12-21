@@ -1,0 +1,24 @@
+# 颐养四季 —— 开发用 Python 脚本的依赖
+#
+# 应用本体(entry/)是 HarmonyOS ArkTS 工程,不依赖 Python,也没有第三方 npm 包(见 oh-package.json5)。
+# 电脑后台(server/)只用 Python 标准库,不需要安装任何东西。
+# 下面这些是给开发用的小工具装的:
+
+# 取米家血压计的绑定密钥(tools/bp/mi-fetch-key.py)。它会连带装好 pillow / pycryptodome / qrcode / requests。
+# 需要 Python 3.10 以上。
+mijiaapi==5.0.0
+
+# 茶饮 / 药盒配图的裁切和调色(tools/images/)。装 mijiaapi 时已经带上了,这里再写一遍,以后只做图的人单装它也行。
+pillow==13.0.0
+
+# ---- 可选,平时用不到就别装 ----
+# 让电脑后台真正把验证码短信发到手机(不装也能跑:没配的时候验证码只在 App 里显示)。
+# 还要设置 4 个环境变量(YIAN_SMS_KEY_ID / YIAN_SMS_KEY_SECRET / YIAN_SMS_SIGN_NAME / YIAN_SMS_TEMPLATE_CODE)。
+# alibabacloud_dysmsapi20170525
+# 电脑后台做图片文字识别时的备用引擎(默认用 Windows 自带的 OCR,不需要它)。
+# rapidocr-onnxruntime
+
+# 安装(Windows,在工程根目录执行;macOS / Linux 把第二句换成 source .venv/bin/activate):
+#     py -m venv .venv
+#     .venv\Scripts\activate
+#     pip install -r requirements.txt

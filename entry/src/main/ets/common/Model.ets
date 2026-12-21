@@ -134,6 +134,7 @@ export interface CmdMessage {
   time: string;
   read: boolean;
   status: string;     // call: incoming/answered;其他: sent
+  elderId?: string;   // 说的是哪位老人。家人端绑了几位老人时,消息中心只显示当前查看的这一位的(见 Store.msgElderId);旧存档里没有
 }
 
 // 家人端绑定的单个老人档案(支持绑定多位老人并一键切换查看实时状态)

@@ -1,6 +1,6 @@
-// 小艺 ↔ 颐安助手的端侧智能体(端 A2A 的服务端)。
+// 小艺 ↔ 颐养助手的端侧智能体(端 A2A 的服务端)。
 // 用户在小艺 App 或者 App 里的"问小艺"半屏对话中说的一句话,经系统找到这里 → 经 common/AgentBridge 转给 App 主进程
-// → 主进程用 AssistantBrain 处理(和 App 里"颐安助手"页面是同一套:会打卡、记血压、打电话、追问,也会先确认高风险动作)
+// → 主进程用 AssistantBrain 处理(和 App 里"颐养助手"页面是同一套:会打卡、记血压、打电话、追问,也会先确认高风险动作)
 // → 回话原路传回来,再交回小艺显示、播报。
 //
 // 为什么绕一道:系统把扩展能力放在独立进程里(com.yian.saiti:agent),这里拿不到主进程内存里的用药、血压数据,
@@ -170,7 +170,7 @@ export default class YianAgentAbility extends AgentExtensionAbility {
     const reply: BridgeReply | null = await AgentBridge.ask(this.context, 'ask', question, ASK_TIMEOUT_MS);
     if (reply === null) {
       // 主进程没在运行:刚开机、或被系统回收了
-      text = '我现在连不上颐安守护。请先打开一次颐安守护，再对我说一遍。';
+      text = '我现在连不上颐养四季。请先打开一次颐养四季，再对我说一遍。';
     } else if (!reply.ok && reply.text.length === 0) {
       text = '好的。';
     } else {
@@ -184,7 +184,7 @@ export default class YianAgentAbility extends AgentExtensionAbility {
     hilog.info(DOMAIN, TAG, 'answered, %{public}d chars', text.length);
   }
 
-  // 话题推荐:用户正开着颐安守护时唤起小艺,小艺来要几条可以点的建议
+  // 话题推荐:用户正开着颐养四季时唤起小艺,小艺来要几条可以点的建议
   private async suggest(taskId: string, server: Server): Promise<void> {
     const reply: BridgeReply | null = await AgentBridge.ask(this.context, 'chips', '', SIDE_TIMEOUT_MS);
     if (reply !== null && reply.ok && reply.chips !== undefined && reply.chips.length > 0) {

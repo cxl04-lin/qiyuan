@@ -115,16 +115,18 @@ struct MessageCenter {
     return m.fromRole === this.role;
   }
 
-  // 过滤出与当前角色/身份相关的消息(周报仅显示自己发出或发给自己的)
+  // 过滤出与当前角色/身份相关的消息(周报仅显示自己发出或发给自己的)。
+  // 家人端一次只看一位老人:别的老人的吃药打卡、提醒、周报不混进来,只列当前这位老人的(见 Store.messageShownNow)
   private visibleMessages(): CmdMessage[] {
+    const mine: CmdMessage[] = this.messages.filter((m: CmdMessage): boolean => Store.messageShownNow(m));
     if (this.role !== 'family') {
-      return this.messages.filter((m: CmdMessage): boolean => m.kind !== 'report');
+      return mine.filter((m: CmdMessage): boolean => m.kind !== 'report');
     }
     const myName: string = Store.familyName().trim();
     if (myName.length === 0) {
-      return this.messages;
+      return mine;
     }
-    return this.messages.filter((m: CmdMessage): boolean => {
+    return mine.filter((m: CmdMessage): boolean => {
       if (m.kind !== 'report') {
         return true;
       }

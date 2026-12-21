@@ -14,8 +14,9 @@ import notification from '@ohos.notification';
 import { notificationManager } from '@kit.NotificationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { ComponentContent, UIContext, curves, display, promptAction, window } from '@kit.ArkUI';
-import { C, fs } from './Theme';
+import { C, fs, fx } from './Theme';
 import { CmdMessage } from './Model';
+import { Fit } from './FitScale';
 import { Ic } from './Ui';
 import { Phone, PhoneResult } from './Phone';
 
@@ -32,10 +33,12 @@ export class NoticeData {
   topPad: number = 14;         // 不考虑上方横幅时,卡片离浮层顶端的距离 vp:按"浮层从窗口最顶端开始"预留了状态栏高度,Notice 显示时填好
   extra: number = 0;           // 上方还有一条消息横幅时,需要再往下让出的距离 vp(Notice 显示时填好)
   hostWidth: number = 360;     // 屏幕宽度 vp:横幅占满一行
+  sidePad: number = 0;         // 左边要给侧边导航让出的宽度 vp(宽屏的页签页上横幅不盖住导航栏;Notice 显示时填好)
   asDialog: boolean = false;   // true = 这一条是用弹窗方式兜底显示的(收起时走弹窗的关闭接口)
   exit: (() => void) | null = null;   // 卡片挂上后登记的"播退场动画",收起前由 Notice 调用
   cardH: number = 0;                  // 这张卡片的实际高度 vp(挂到页面上后量出来),下面的轻提示按它让位
   shift: ((extra: number) => void) | null = null;   // 上方的消息横幅收起时,由 Notice 调用让轻提示上移
+  elderId: string = '';               // 这条横幅说的是哪位老人(家人端切换老人时据此收起另一位老人的横幅);空 = 没说,不动它
 }
 
 // 各类消息的配色 [渐变起, 渐变止]:图标块、动作按钮、停留进度线共用同一组颜色
@@ -48,7 +51,7 @@ function kindColors(kind: string): string[] {
   if (kind === 'sos') {
     return ['#FF6E5F', '#F4302F'];   // 紧急:呼叫红(gSos)
   }
-  return ['#4F9BFF', '#2A66F4'];     // 来电 / 周报 / 短信 / 普通通知:品牌蓝(gBrand)
+  return ['#3FCFB0', '#0B8C74'];     // 来电 / 周报 / 短信 / 普通通知:品牌蓝(gBrand)
 }
 
 // 顶部横幅卡片:彩色图标块 + 标题/来源 + 正文 + 右侧动作按钮,底部一条细线随停留时间走完;
@@ -106,7 +109,7 @@ struct NoticeCard {
 
   // 图标块的影:中性的淡影,不跟着消息的颜色发彩光(和页面里卡片的影一个路子)
   private tileShadow(): ShadowOptions {
-    return { radius: 10, color: 'rgba(40,70,140,0.10)', offsetY: 4 };
+    return { radius: 10, color: 'rgba(20,80,68,0.10)', offsetY: 4 };
   }
 
   // 上滑关闭(像微信把消息推走):跟手位移并变淡;松手时滑得够远、或者快速往上一甩,就收起,否则弹回。
@@ -204,7 +207,7 @@ struct NoticeCard {
     .padding({ left: 16, right: 16, top: 11, bottom: 11 })
     .backgroundColor(C.CARD)
     .borderRadius(16)
-    .shadow({ radius: 24, color: 'rgba(40,70,140,0.10)', offsetY: 8 })
+    .shadow({ radius: 24, color: 'rgba(20,80,68,0.10)', offsetY: 8 })
     .onClick(() => {
       // 手指挪开过 7vp 以上:这是在滑(没滑够),不是在点,不要打开页面。
       // 原来靠 PanGesture 让点击作废,改成读原始触摸后点击不会再自动作废,得在这里挡一下
@@ -273,7 +276,7 @@ struct NoticeCard {
             .borderRadius(999)
             .padding({ left: 14, right: 14, top: 8, bottom: 8 })
             .linearGradient(this.lineGradient())
-            .shadow({ radius: 10, color: 'rgba(30,60,140,0.18)', offsetY: 4 })
+            .shadow({ radius: 10, color: 'rgba(18,150,128,0.20)', offsetY: 4 })
             .flexShrink(0)
             .onClick(() => {
               Notice.runAction(this.data);
@@ -302,7 +305,7 @@ struct NoticeCard {
     .width('100%')
     .backgroundColor(C.CARD)
     .borderRadius(20)
-    .shadow({ radius: 28, color: 'rgba(40,70,140,0.12)', offsetY: 10 })
+    .shadow({ radius: 28, color: 'rgba(20,80,68,0.12)', offsetY: 10 })
     .clip(true)
     .onClick(() => {
       // 手指挪开过 7vp 以上:这是在滑(没滑够),不是在点,不要打开页面。
@@ -365,7 +368,9 @@ struct NoticeCard {
     .width('100%')
     .height('100%')
     .justifyContent(FlexAlign.Start)
-    .padding({ top: this.padTop + this.extraNow, left: 10, right: 10 })
+    // 宽屏的页签页上左边给侧边导航让位(2026-12-20 用户说吃药提醒"挡住我点其他页面":横幅横跨整个窗口,
+    // 把左边导航栏最上面那一项盖住了,点不了)。让开之后横幅只盖内容区,导航栏随时能点
+    .padding({ top: this.padTop + this.extraNow, left: 10 + this.data.sidePad, right: 10 })
     .hitTestBehavior(HitTestMode.None)
     .onAreaChange((oldValue: Area, newValue: Area): void => {
       this.measureTop(newValue);
@@ -408,6 +413,7 @@ export class Notice {
   private static readonly FALLBACK_BAR_VP: number = 40; // 状态栏高度还没取到时的估计值 vp
   private static statusBarPx: number = -1;              // 状态栏高度 px;-1 = 还没取到
   private static insetsLoading: boolean = false;
+  private static sideNav: boolean = false;              // 当前页面左边有没有侧边导航(见 setSideNav)
 
   // ---------- 登记 ----------
   static attach(ui: UIContext): void {
@@ -428,6 +434,43 @@ export class Notice {
 
   static setForeground(front: boolean): void {
     Notice.foreground = front;
+  }
+
+  // 当前显示的页面左边有没有侧边导航(老人端 / 家人端的页签页在宽屏时有,进页面时登记 true、离开时 false)。
+  // 有的话横幅让开导航栏那一条(见 sidePad),不然横幅会盖住导航栏最上面的项,点不了
+  static setSideNav(on: boolean): void {
+    Notice.sideNav = on;
+  }
+
+  // 横幅左边要让出的宽度(vp):宽屏 + 当前页面有侧边导航时 = 导航栏的宽度(common/Dash 的 SideNav:大屏 188、中屏 88),其余是 0
+  private static sidePad(): number {
+    const w: number = Fit.areaW();
+    if (!Notice.sideNav || w < Fit.BREAK_MD) {
+      return 0;
+    }
+    return fx(w >= Fit.BREAK_LG ? 188 : 88);
+  }
+
+  // 切到别的页面时把"用药提醒"横幅收起(2026-12-20 用户要求:吃药提醒不要挡着点其他页面)。
+  // 只收提醒这一种,排队的提醒也丢掉 —— 它们都已经进了系统通知中心,首页的吃药卡上也看得到;紧急告警、来电照旧留在顶部
+  static dismissReminders(): void {
+    const d: NoticeData | null = Notice.msgSlot.data;
+    if (d !== null && d.kind === 'reminder') {
+      Notice.closeSlot(Notice.ui, Notice.msgSlot);
+      Notice.next();
+    }
+    Notice.queue = Notice.queue.filter((q: NoticeData): boolean => q.kind !== 'reminder');
+  }
+
+  // 家人端切换查看的老人时调用:收起"不是当前这位老人"的消息横幅(排着队的也丢掉),它们都已经进了消息中心。
+  // keep = 这一条要不要留着;没说是哪位老人的横幅(elderId 为空)由调用方决定,通常留着
+  static dismissMessagesUnless(keep: (d: NoticeData) => boolean): void {
+    Notice.queue = Notice.queue.filter((q: NoticeData): boolean => keep(q));
+    const d: NoticeData | null = Notice.msgSlot.data;
+    if (d !== null && !keep(d)) {
+      Notice.closeSlot(Notice.ui, Notice.msgSlot);
+      Notice.next();
+    }
   }
 
   // 老人端收到用药提醒时,横幅弹出同时要做的语音播报
@@ -592,7 +635,8 @@ export class Notice {
   // 居家传感器(燃气 / 明火)发来的消息已经下线:另一台设备还是旧版时可能转来这种消息,这里不再弹
   // 同一条消息只弹一次:进主页时"查未读"触发的 @Watch 和紧跟着的手动补弹会前后各调到这里一次,
   // 第二次会排进队列、等第一条收起后再弹一遍,所以已经提醒过的直接跳过
-  static incoming(m: CmdMessage): void {
+  // elderId = 这条消息说的是哪位老人('' = 不知道):记在横幅上,家人端切换老人时据此收起另一位老人的横幅
+  static incoming(m: CmdMessage, elderId: string = ''): void {
     if (m.fromRole === 'sensor') {
       return;
     }
@@ -605,6 +649,7 @@ export class Notice {
     const tag: string = `来自:${m.fromName}`;
     // 停留时间 0 = 不按时间自动收起:一直留在顶部,往上滑才消失(紧急告警也一样,不会被后来的消息顶掉)
     const d: NoticeData = Notice.make(title, m.text, m.kind, tag, 0);
+    d.elderId = elderId;
     d.onTap = (): void => {
       Notice.openMessages();
     };
@@ -758,7 +803,7 @@ export class Notice {
         content: {
           contentType: notification.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
           normal: {
-            title: d.title.length > 0 ? d.title : '颐安守护',
+            title: d.title.length > 0 ? d.title : '颐养四季',
             text: d.text,
             additionalText: d.tag
           }
@@ -858,7 +903,8 @@ export class Notice {
       const barVp: number = Notice.statusBarPx > 0 ? ui.px2vp(Notice.statusBarPx) : Notice.FALLBACK_BAR_VP;
       d.topPad = barVp + Notice.TOP_GAP;
     d.extra = extra;
-    d.hostWidth = Notice.screenWidthVp(ui);
+    d.hostWidth = Notice.screenWidthVp(ui) - Notice.sidePad();
+    d.sidePad = Notice.sidePad();
     const content: ComponentContent<NoticeData> = new ComponentContent<NoticeData>(ui, noticeBuilder, d);
     slot.data = d;
     slot.content = content;

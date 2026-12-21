@@ -149,7 +149,7 @@ struct MeasureVitals {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const ok: boolean = await BpBle.ensurePerm(ctx);
     if (!ok) {
-      this.bpStatus = '没有蓝牙权限。请在系统设置里允许颐安守护使用蓝牙';
+      this.bpStatus = '没有蓝牙权限。请在系统设置里允许颐养四季使用蓝牙';
       return;
     }
     if (!BpBle.btOn()) {

@@ -252,7 +252,7 @@ export class FormSync {
     }
   }
 
-  // 主应用数据变化后调用:落盘最新快照并刷新桌面上全部颐安服务卡片
+  // 主应用数据变化后调用:落盘最新快照并刷新桌面上全部颐养四季服务卡片
   static pushAll(): void {
     if (FormSync.ctx === null) {
       return;

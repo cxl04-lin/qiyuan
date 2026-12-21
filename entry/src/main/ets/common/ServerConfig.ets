@@ -2,7 +2,7 @@
 // 两件事分开配,互不牵连:
 //   · 后台地址 serverHost → 电脑上的数据中心(HTTP 8000:登录、药品识别、语音);
 //   · MQTT 中转地址 mqttHost → 告警 / 消警消息走哪个 broker。
-// 默认指向开发机局域网 IP;支持在设置页连点5次「关于颐安」现场免重编修改并持久化。
+// 默认指向开发机局域网 IP;支持在设置页连点5次「关于颐养四季」现场免重编修改并持久化。
 export class ServerConfig {
   static readonly DEFAULT_HOST: string = '10.134.10.70';
   static readonly HTTP_PORT: number = 8000;

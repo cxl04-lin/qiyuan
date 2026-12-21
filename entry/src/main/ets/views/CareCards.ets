@@ -1,8 +1,10 @@
 // 养生页、茶类页用的两张卡:茶类卡(一张图 + 名字 + 一句话 + 款数)和茶饮卡(一张图 + 名字 + 功效 + 和药的关系)。
-// 卡的宽度由外面量好了传进来(w),同一个网格里的卡片一样宽。图见 CarePics。
+// 卡的宽度由外面量好了传进来(w),同一个网格里的卡片一样宽;w = 0 表示撑满外面给的那一格(茶类页里按权重分宽度的茶卡)。
+// 图见 CarePics。茶类的款数小标用这个茶类自己的颜色(CareDB.toneOf,2026-12-20 晚起)
 import { C, shCard, sr, fx } from '../common/Theme';
 import { Ic } from '../common/Ui';
 import { St } from '../common/Kit';
+import { CareDB } from '../common/CareDB';
 import { CarePics } from '../common/CarePics';
 
 // 茶类卡:id 是茶类的编号('' = 全部茶饮),name / sub 是名字和一句话,count 是这一类有几款
@@ -23,10 +25,11 @@ export struct NeedCard {
           .width('100%')
           .aspectRatio(1.25)
           .objectFit(ImageFit.Cover)
+          .draggable(false)
         Text(`${this.count} 款`)
           .fontSize(sr(12, 11))
           .fontWeight(FontWeight.Bold)
-          .fontColor(C.CARE_TX)
+          .fontColor(CareDB.toneOf(this.code))
           .backgroundColor('rgba(255,255,255,0.94)')
           .borderRadius(999)
           .padding({ left: sr(9, 8), right: sr(9, 8), top: sr(3, 3), bottom: sr(3, 3) })
@@ -65,6 +68,7 @@ export struct NeedCard {
     .alignItems(HorizontalAlign.Start)
     .backgroundColor(C.CARD)
     .borderRadius(fx(20))
+    .border({ width: 1, color: C.GLASS_LINE })
     .clip(true)
     .shadow(shCard())
     .onClick(() => {
@@ -108,8 +112,14 @@ export struct TeaCard {
       .width('100%')
 
       Column({ space: sr(4, 3) }) {
+        // 茶名一行:八个字的名字("山楂菊花决明子茶")在窄一点的卡里(电脑上"全部"排 7 列时一张只有 158 宽)放不下,先略微缩小、实在不行才省略
+        // (2026-12-20 深夜);行高写死,字号缩放的时候这一行不跳
         Text(this.name)
           .fontSize(sr(17, 16))
+          .maxFontSize(sr(17, 16))
+          .minFontSize(sr(14, 13))
+          .heightAdaptivePolicy(TextHeightAdaptivePolicy.MAX_LINES_FIRST)
+          .lineHeight(sr(24, 22))
           .fontWeight(FontWeight.Medium)
           .fontColor(C.TEXT)
           .maxLines(1)
@@ -130,10 +140,11 @@ export struct TeaCard {
       .width('100%')
       .padding({ left: sr(12, 10), right: sr(10, 8), top: sr(10, 8), bottom: sr(12, 10) })
     }
-    .width(this.w)
+    .width(this.w > 0 ? this.w : '100%')
     .alignItems(HorizontalAlign.Start)
     .backgroundColor(C.CARD)
     .borderRadius(fx(20))
+    .border({ width: 1, color: C.GLASS_LINE })
     .clip(true)
     .shadow(shCard())
     .onClick(() => {

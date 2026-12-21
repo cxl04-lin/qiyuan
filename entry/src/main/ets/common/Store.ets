@@ -80,6 +80,9 @@ export class Store {
     SyncService.setGuardHandler((s: GuardSettings): void => {
       Store.applyRemoteGuard(s);
     });
+    // 另一台设备发来的告警 / 助手对话:说的是别的老人时记到那位老人自己的快照里,不混进当前查看的这位(见 alertForOtherElder)
+    SyncService.setAlertHandler((elderId: string | undefined, a: Alert): boolean => Store.alertForOtherElder(elderId, a));
+    SyncService.setChatHandler((elderId: string | undefined, m: ChatMsg): boolean => Store.chatForOtherElder(elderId, m));
     // 老人端收到家人发来的用药提醒:不管停在哪个页面都语音播报(见 SyncService.applyEvent)
     SyncService.setReminderVoiceHandler((text: string): void => {
       Store.speakMedReminder(text);
@@ -1090,6 +1093,28 @@ export class Store {
     Store.syncToServer();
   }
 
+  // 给已经加过的药补一张药盒照片(2026-12-20 用户说:早先加的药没有照片、默认图不好看,后面加的能用自己拍的照片)。
+  // 在"我的药品"里点药的小图 → 拍一张 / 从相册选(见 MedView.photoSheet)。path 传 '' = 不用照片了,回到默认的药盒图。
+  // 返回换下来的那张照片的路径(没有、或者没这种药就是 ''),调用的人自己把文件删掉。
+  // 照片文件只在这台手机上:同步到另一台手机的是路径,那边读不到文件,照旧显示默认图
+  static setMedPhoto(id: number, path: string): string {
+    const meds: Medication[] = (AppStorage.get('meds') as Medication[]) ?? [];
+    const at: number = meds.findIndex((m: Medication): boolean => m.id === id);
+    if (at < 0) {
+      return '';
+    }
+    const m: Medication = meds[at];
+    const one: Medication = { id: m.id, name: m.name, dose: m.dose, times: m.times, taken: m.taken };
+    if (m.takenDay !== undefined) { one.takenDay = m.takenDay; }
+    if (m.note !== undefined) { one.note = m.note; }
+    if (path.length > 0) { one.photoUri = path; }
+    const out: Medication[] = meds.slice();
+    out[at] = one;
+    AppStorage.set('meds', out);
+    Store.syncToServer();
+    return m.photoUri ?? '';
+  }
+
   // times = 每天哪几顿吃(如 ['早 8:00', '晚 18:30']):同一时间只存一份;一个都没传时按"早 8:00"
   static addMedication(name: string, dose: string, times: string[], photoUri?: string, note?: string): void {
     const meds: Medication[] = (AppStorage.get('meds') as Medication[]) ?? [];
@@ -1161,7 +1186,8 @@ export class Store {
         id: SyncService.getDeviceId() + '_a_' + Date.now().toString() + '_' + Math.floor(Math.random() * 1000).toString(),
         kind: 'sos', fromRole: role, toRole: SyncService.otherRole(),
         fromName: role === 'elder' ? Store.elderName() : famSender,
-        text: content, time: item.time, read: false, status: 'incoming'
+        text: content, time: item.time, read: false, status: 'incoming',
+        elderId: Store.activeElderId()
       };
       SyncService.sendMessage(msg);
     }
@@ -1225,7 +1251,8 @@ export class Store {
       text: text,
       time: Store.nowFull(),
       read: false,
-      status: kind === 'call' ? 'incoming' : 'sent'
+      status: kind === 'call' ? 'incoming' : 'sent',
+      elderId: Store.activeElderId()
     };
     SyncService.sendMessage(msg);
     Store.heartbeat(`发送消息 · ${kind}`);
@@ -1240,20 +1267,102 @@ export class Store {
       kind: 'ai', fromRole: role, toRole: SyncService.otherRole(),
       fromName: role === 'elder' ? Store.elderName() : famSender,
       text: '问:' + question + '\n答:' + answer,
-      time: Store.nowFull(), read: false, status: 'sent'
+      time: Store.nowFull(), read: false, status: 'sent',
+      elderId: Store.activeElderId()
     };
     SyncService.sendMessage(msg);
   }
 
+  // 全部消息(不分老人)。只读;要改其中一条时从这里取整份再整份写回(见 markMessageRead)
   static messages(): CmdMessage[] {
     return (AppStorage.get('messages') as CmdMessage[]) ?? [];
   }
 
-  // 发给当前角色的未读数(周报仅统计发给当前家人身份的未读条目,不把本人发出的计入未读)
+  // 这条消息说的是哪位老人:新消息带着老人编号;旧存档没带,按发件人 / 正文里出现的老人称呼认;
+  // 都认不出来(比如"该吃药了"这种不带名字的)算第一位老人的 —— 绑第二位老人之前,消息都是关于第一位老人的
+  static msgElderId(m: CmdMessage): string {
+    if (m.elderId !== undefined && m.elderId.length > 0) {
+      return m.elderId;
+    }
+    const list: ElderProfile[] = Store.boundElders();
+    for (const e of list) {
+      if (e.name.length > 0 && (m.fromName.indexOf(e.name) >= 0 || m.text.indexOf(e.name) >= 0)) {
+        return e.id;
+      }
+    }
+    return list.length > 0 ? list[0].id : Store.activeElderId();
+  }
+
+  // 复制一条消息时把"说的是哪位老人"带上(逐个字段抄的对象字面量,不带上就丢了)
+  private static keepElder(copy: CmdMessage, from: CmdMessage): CmdMessage {
+    if (from.elderId !== undefined) {
+      copy.elderId = from.elderId;
+    }
+    return copy;
+  }
+
+  // 家人端一次只看一位老人:消息中心、未读数、进页面时弹的横幅都只算当前查看的这一位的。
+  // 老人端本来就只有自己一位,全算
+  static messageShownNow(m: CmdMessage): boolean {
+    if (SyncService.currentRole() !== 'family') {
+      return true;
+    }
+    return Store.msgElderId(m) === Store.activeElderId();
+  }
+
+  static elderMessages(): CmdMessage[] {
+    return Store.messages().filter((m: CmdMessage): boolean => Store.messageShownNow(m));
+  }
+
+  // 另一台设备发来的告警,说的是别的老人(家人端正看着李爷爷,老人手机上传来的是张奶奶的):记到那位老人自己的
+  // 快照里,不往当前这位老人的告警里塞。返回 false = 没归到别的老人名下(elderId 为空 = 对面的 App 是旧版,
+  // 或者本机没绑这位老人),调用方照旧记到当前这位名下
+  static alertForOtherElder(elderId: string | undefined, a: Alert): boolean {
+    const id: string = (elderId ?? '').trim();
+    if (id.length === 0 || id === Store.activeElderId()) {
+      return false;
+    }
+    const map: Record<string, ElderSnapshot> = Store.loadSnapshots();
+    const snap: ElderSnapshot | undefined = map[id];
+    if (snap === undefined) {
+      return false;
+    }
+    const list: Alert[] = Store.pruneDoneAlerts(Persist.keepLiveAlerts([a].concat(snap.alerts ?? [])));
+    map[id] = {
+      elderId: snap.elderId, meds: snap.meds, records: snap.records, logs: snap.logs, alerts: list,
+      sensors: snap.sensors, activities: snap.activities, contacts: snap.contacts, chats: snap.chats,
+      updatedAt: Store.nowFull(), updatedTs: Math.max(Date.now(), snap.updatedTs ?? 0)
+    };
+    Store.writeSnapshots(map);
+    return true;
+  }
+
+  // 同上,另一台设备发来的一段助手对话
+  static chatForOtherElder(elderId: string | undefined, m: ChatMsg): boolean {
+    const id: string = (elderId ?? '').trim();
+    if (id.length === 0 || id === Store.activeElderId()) {
+      return false;
+    }
+    const map: Record<string, ElderSnapshot> = Store.loadSnapshots();
+    const snap: ElderSnapshot | undefined = map[id];
+    if (snap === undefined) {
+      return false;
+    }
+    const chats: ChatMsg[] = (snap.chats ?? []).concat([m]);
+    map[id] = {
+      elderId: snap.elderId, meds: snap.meds, records: snap.records, logs: snap.logs, alerts: snap.alerts,
+      sensors: snap.sensors, activities: snap.activities, contacts: snap.contacts, chats: chats,
+      updatedAt: Store.nowFull(), updatedTs: Math.max(Date.now(), snap.updatedTs ?? 0)
+    };
+    Store.writeSnapshots(map);
+    return true;
+  }
+
+  // 发给当前角色的未读数(周报仅统计发给当前家人身份的未读条目,不把本人发出的计入未读;家人端只算当前查看的老人)
   static unreadCount(): number {
     const role: string = SyncService.currentRole();
     const myName: string = Store.familyName().trim();
-    return Store.messages().filter((m: CmdMessage): boolean => {
+    return Store.elderMessages().filter((m: CmdMessage): boolean => {
       if (m.toRole !== role || m.read) {
         return false;
       }
@@ -1299,8 +1408,8 @@ export class Store {
           isReport = true;
         }
         if (!m.read) {
-          return { id: m.id, kind: m.kind, fromRole: m.fromRole, toRole: m.toRole,
-            fromName: m.fromName, text: m.text, time: m.time, read: true, status: m.status };
+          return Store.keepElder({ id: m.id, kind: m.kind, fromRole: m.fromRole, toRole: m.toRole,
+            fromName: m.fromName, text: m.text, time: m.time, read: true, status: m.status }, m);
         }
       }
       return m;
@@ -1314,7 +1423,7 @@ export class Store {
   // 取最新一条发给当前角色的未读消息(用于老人↔家人切端时弹出呼救/来电/提醒;周报不随切端重弹)
   static peekUnread(): CmdMessage | null {
     const role: string = SyncService.currentRole();
-    const list: CmdMessage[] = Store.messages().filter((m: CmdMessage): boolean =>
+    const list: CmdMessage[] = Store.elderMessages().filter((m: CmdMessage): boolean =>
       m.toRole === role && !m.read && m.kind !== 'report');
     return list.length > 0 ? list[0] : null;
   }
@@ -1322,7 +1431,7 @@ export class Store {
   // 进首页时把"还没提醒过"的未读消息推给顶部横幅(同一条未读消息只弹一次,之后靠消息角标提示)
   static checkIncoming(): void {
     const role: string = SyncService.currentRole();
-    const list: CmdMessage[] = Store.messages().filter((m: CmdMessage): boolean =>
+    const list: CmdMessage[] = Store.elderMessages().filter((m: CmdMessage): boolean =>
       m.toRole === role && !m.read && m.kind !== 'report' && !Notice.wasNotified(m.id));
     // 没有要提醒的就清空,防止切角色重复弹旧消息
     AppStorage.set('popupMessage', list.length > 0 ? JSON.stringify(list[0]) : '');
@@ -2056,7 +2165,30 @@ export class Store {
     return names;
   }
 
-  // 服药语音提醒要说的话:按"现在该吃哪顿药"生成,用药页「提醒」/家人远程提醒弹窗/智能体共用同一口径
+  // 这一顿的药最要紧的忌口,念成一句("注意，服药期间酒、西柚不要碰。")—— 2026-12-20 用户要求"语音播报加上忌口啥的"。
+  // 只念"严禁 / 重要"那两档(药库里的 3 级、2 级),每样只念头一个词,最多三样;
+  // 药库里没收录、或者没有这两档的忌口返回 ''(一句提醒别念太长)
+  private static speakAvoid(names: string[]): string {
+    const out: string[] = [];
+    for (const n of names) {
+      const info: DrugInfo | null = DrugDB.find(n);
+      if (info === null) {
+        continue;
+      }
+      for (const level of [3, 2]) {
+        for (const r of DrugDB.avoidRows(info, level)) {
+          const one: string = r.food.split('、')[0].split('(')[0].split('（')[0].trim();
+          if (one.length > 0 && !out.includes(one)) {
+            out.push(one);
+          }
+        }
+      }
+    }
+    return out.length > 0 ? `注意，服药期间${out.slice(0, 3).join('、')}不要碰。` : '';
+  }
+
+  // 服药语音提醒要说的话:按"现在该吃哪顿药"生成,用药页「提醒」/家人远程提醒弹窗/智能体共用同一口径。
+  // 一句里带:称呼 + 时间 + 药名和剂量 + 最要紧的忌口 + 打卡提示
   static medReminderLine(fallback: string): string {
     const name: string = Store.elderName();
     const due: Dose | null = Store.dueDose();
@@ -2073,7 +2205,7 @@ export class Store {
       } else {
         what = `${names.join('、')}了`;
       }
-      return `${name}，${due.time} 该吃${what}。请按时服药，吃完记得在手机上点“已吃药”。`;
+      return `${name}，${due.time} 该吃${what}。${Store.speakAvoid(names)}请按时服药，吃完记得在手机上点“已吃药”。`;
     }
     if (meds.length > 0) {
       return `${name}，今天的药都吃完了，真棒。`;
@@ -2118,7 +2250,11 @@ export class Store {
 
   // 家人点了"提醒吃药"之后给家人的回执:对方在不在线、语音开着没,决定这句话怎么说,不把"没送到""没出声"说成"已送达""正在播报"
   static remindHint(): string {
-    if (Presence.peerOnline()) {
+    // 家人端看的是当前这位老人:在线的得是这位老人自己的手机(绑了几位老人时,另一位老人的手机在线不算,见 Presence.onlineFor)
+    const online: boolean = SyncService.currentRole() === 'family'
+      ? Presence.onlineFor(Store.elderName())
+      : Presence.peerOnline();
+    if (online) {
       return Presence.peerVoice() ? '已送到老人手机，正在语音播报'
         : '已送到老人手机（老人那边的语音提醒是关着的，只会弹文字提醒）';
     }
@@ -2138,7 +2274,7 @@ export class Store {
   static publishMedNotification(): string {
     const due: Dose | null = Store.dueDose();
     const name: string = Store.elderName();
-    const title: string = '【颐安守护】服药提醒';
+    const title: string = '【颐养四季】服药提醒';
     const meds: Medication[] = (AppStorage.get('meds') as Medication[]) ?? [];
     const names: string[] = Store.dueSlotNames(meds);
     // 只有一种药时带上剂量(和以前一样);同一顿几种药就只写药名
@@ -2148,7 +2284,7 @@ export class Store {
       ? `${name}，该吃 ${due.time} 的 ${what} 了，请按时服药并打卡。`
       : `${name}今日的药品已全部按时服用，继续保持好习惯！`;
     // 经统一提醒中心写入系统通知中心(下拉可见);App 在后台时同时弹系统横幅
-    Notice.systemNotify(title, text, 'reminder', '颐安守护 · 用药助手');
+    Notice.systemNotify(title, text, 'reminder', '颐养四季 · 用药助手');
     return due !== null ? `已发送服药通知 · ${names.join('、')}(${due.time})` : '今日药品已全部服完';
   }
 
@@ -2262,7 +2398,8 @@ export class Store {
       text: bodyText,
       time: now,
       read: true,
-      status: 'sent'
+      status: 'sent',
+      elderId: Store.activeElderId()
     };
     const remoteMsg: CmdMessage = {
       id: id,
@@ -2273,7 +2410,8 @@ export class Store {
       text: bodyText,
       time: now,
       read: false,
-      status: 'sent'
+      status: 'sent',
+      elderId: Store.activeElderId()
     };
     SyncService.saveLocal(localMsg);
     SyncService.publish('message', JSON.stringify(remoteMsg));
@@ -2316,28 +2454,28 @@ export class Store {
       const toEnd: number = m.text.indexOf('】');
       const toPart: string = (toPrefix >= 0 && toEnd > toPrefix) ? m.text.substring(toPrefix + 4, toEnd) : '';
       const forMe: boolean = !sentByMe && toPart.indexOf(myName) >= 0;
-      if (forMe) {
-        const alreadyRead: boolean = Store.isReportReadBy(myName, m.id);
-        const incoming: CmdMessage = {
-          id: m.id, kind: m.kind, fromRole: 'other_family', toRole: 'family',
-          fromName: m.fromName, text: m.text, time: m.time, read: alreadyRead, status: m.status
-        };
-        if (m.fromRole !== 'other_family' || m.read !== alreadyRead) {
+        if (forMe) {
+          const alreadyRead: boolean = Store.isReportReadBy(myName, m.id);
+          const incoming: CmdMessage = Store.keepElder({
+            id: m.id, kind: m.kind, fromRole: 'other_family', toRole: 'family',
+            fromName: m.fromName, text: m.text, time: m.time, read: alreadyRead, status: m.status
+          }, m);
+          if (m.fromRole !== 'other_family' || m.read !== alreadyRead) {
+            changed = true;
+          }
+          if (!alreadyRead && newestIncoming === null) {
+            newestIncoming = incoming;
+          }
+          return incoming;
+        }
+        if (sentByMe && (m.fromRole === 'other_family' || !m.read)) {
           changed = true;
+          return Store.keepElder({
+            id: m.id, kind: m.kind, fromRole: 'family', toRole: 'family',
+            fromName: m.fromName, text: m.text, time: m.time, read: true, status: m.status
+          }, m);
         }
-        if (!alreadyRead && newestIncoming === null) {
-          newestIncoming = incoming;
-        }
-        return incoming;
-      }
-      if (sentByMe && (m.fromRole === 'other_family' || !m.read)) {
-        changed = true;
-        return {
-          id: m.id, kind: m.kind, fromRole: 'family', toRole: 'family',
-          fromName: m.fromName, text: m.text, time: m.time, read: true, status: m.status
-        };
-      }
-      return m;
+        return m;
     });
     if (changed) {
       AppStorage.set('messages', out);
@@ -2345,6 +2483,16 @@ export class Store {
     if (newestIncoming !== null) {
       SyncService.notify(newestIncoming);
     }
+  }
+
+  // 按称呼找绑定的老人编号(找不到 = 当前查看的这位)
+  private static elderIdOfName(name: string): string {
+    for (const e of Store.boundElders()) {
+      if (e.name === name) {
+        return e.id;
+      }
+    }
+    return Store.activeElderId();
   }
 
   // 家人端拉取后台已分享的周报(按当前守护老人 + 当前家人身份精准接收;已读过的不重复弹窗)
@@ -2359,11 +2507,14 @@ export class Store {
     }
     const myPhone: string = Store.loginPhone();
     const myName: string = Store.familyName().trim();
+    const elderCount: number = Store.boundElders().length;
     let messages: CmdMessage[] = Store.messages().slice(0);
     let changed: boolean = false;
     let newestIncoming: CmdMessage | null = null;
     for (const r of list) {
-      if (r.elderName.length > 0 && myElder.length > 0 && r.elderName !== myElder) {
+      // 只收当前这位老人的周报,别的老人的不往消息中心里混。没写老人名字的旧周报:只绑了一位老人时就是他的,
+      // 绑了多位时分不清是谁的,不收
+      if (myElder.length > 0 && r.elderName !== myElder && !(r.elderName.length === 0 && elderCount === 1)) {
         continue;
       }
       const sentByMe: boolean = myName.length > 0
@@ -2381,10 +2532,10 @@ export class Store {
         const cur: CmdMessage = messages[existIdx];
         if (forMe) {
           if (cur.fromRole !== 'other_family' || cur.read !== alreadyRead) {
-            const upgraded: CmdMessage = {
+            const upgraded: CmdMessage = Store.keepElder({
               id: cur.id, kind: cur.kind, fromRole: 'other_family', toRole: 'family',
               fromName: cur.fromName, text: cur.text, time: cur.time, read: alreadyRead, status: cur.status
-            };
+            }, cur);
             messages[existIdx] = upgraded;
             changed = true;
           }
@@ -2403,7 +2554,8 @@ export class Store {
         text: `【${r.fromName} 分享给 ${r.toFamily}】${r.elderName}健康周报\n${r.summary}\n${r.detail}`,
         time: r.time,
         read: alreadyRead,
-        status: 'sent'
+        status: 'sent',
+        elderId: Store.elderIdOfName(r.elderName)
       };
       messages = [msg].concat(messages);
       changed = true;
@@ -3243,10 +3395,10 @@ export class Store {
       return `${name}最新血压 ${Store.lastBp()}（${Store.lastAbnormal() ? '偏高' : '正常'}）。${Store.weeklySummary()}`;
     }
 
-    // 13. 问到燃气 / 明火 / 着火:颐安守护没有接这类居家传感器,如实说看不到,再给一句安全提醒
+    // 13. 问到燃气 / 明火 / 着火:颐养四季没有接这类居家传感器,如实说看不到,再给一句安全提醒
     if (clean.indexOf('燃气') >= 0 || clean.indexOf('明火') >= 0 || clean.indexOf('火焰') >= 0 || clean.indexOf('着火') >= 0 ||
       clean.indexOf('消警') >= 0 || clean.indexOf('煤气') >= 0) {
-      return '颐安守护没有接燃气、明火这类居家传感器，这一项我这边看不到。平时用完气关好阀门；' +
+      return '颐养四季没有接燃气、明火这类居家传感器，这一项我这边看不到。平时用完气关好阀门；' +
         '如果闻到燃气味，先开窗、别开灯别打火，再到室外拨打燃气公司电话；看到火情先离开现场，再拨打 119。';
     }
 
@@ -3286,7 +3438,7 @@ export class Store {
       return '助眠建议：午睡控制在 30 分钟以内，下午 3 点后不喝浓茶咖啡，晚上睡前温水泡脚 15 分钟、少看手机，保持卧室安静微暗更易入睡。';
     }
     if (clean.indexOf('你好') >= 0 || clean.indexOf('您好') >= 0 || clean.indexOf('嗨') >= 0 || clean.indexOf('在吗') >= 0) {
-      return `${name}您好，颐安一直陪着您呢！目前最新血压 ${Store.lastBp()}，今日服药 ${Store.takenCount()}/${Store.totalCount()} 次。有任何身体不舒服或想让我帮您记血压、打卡、联系家人都直接说就行。`;
+      return `${name}您好，颐养四季一直陪着您呢！目前最新血压 ${Store.lastBp()}，今日服药 ${Store.takenCount()}/${Store.totalCount()} 次。有任何身体不舒服或想让我帮您记血压、打卡、联系家人都直接说就行。`;
     }
     if (clean.indexOf('谢谢') >= 0 || clean.indexOf('辛苦') >= 0 || clean.indexOf('棒') >= 0) {
       return `不客气，照顾好${name}的健康是我的本分！记得按时吃药、保持好心情，有需要随时叫我。`;

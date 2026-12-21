@@ -1,0 +1,232 @@
+{
+ "round": 5,
+ "date": "2026-12-20",
+ "source": "Pexels (https://www.pexels.com/photo/<id>/), free to use",
+ "crop": "square 576, see tools/build.py",
+ "items": [
+  {
+   "key": "tea_hongzao_gouqi",
+   "id": 5662253,
+   "cx": 0.5,
+   "cy": 0.4,
+   "z": 1.0,
+   "note": "枸杞饮(俯拍,旁边一碗枸杞)"
+  },
+  {
+   "key": "tea_huangqi_hongzao",
+   "id": 39268177,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "粗陶壶 + 一盘药材干片"
+  },
+  {
+   "key": "tea_dangshen_hongzao",
+   "id": 15707370,
+   "cx": 0.55,
+   "cy": 0.46,
+   "z": 1.0,
+   "note": "白底:一小碗红枣 + 一小杯茶"
+  },
+  {
+   "key": "tea_huangjing",
+   "id": 7470519,
+   "cx": 0.5,
+   "cy": 0.58,
+   "z": 1.0,
+   "note": "往瓷杯里倒茶"
+  },
+  {
+   "key": "tea_o_huangqi_jupi",
+   "id": 8329964,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "玻璃杯 + 小壶 + 干橘皮、八角"
+  },
+  {
+   "key": "tea_o_lianzi_baihe_zao",
+   "id": 16122323,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "金边红碗甜羹 + 陈皮"
+  },
+  {
+   "key": "tea_huangqi_gouqi",
+   "id": 29387141,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "玻璃罐琥珀茶 + 小碗枸杞、红枣片"
+  },
+  {
+   "key": "need_pilao",
+   "id": 5389351,
+   "cx": 0.5,
+   "cy": 0.52,
+   "z": 1.0,
+   "note": "两杯粉色花草茶"
+  },
+  {
+   "key": "tea_o_sangye_juhua",
+   "id": 36228288,
+   "cx": 0.5,
+   "cy": 0.62,
+   "z": 1.0,
+   "note": "玻璃壶 + 两杯叶子茶"
+  },
+  {
+   "key": "tea_o_gouqi_juhua_jueming",
+   "id": 29632068,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "一杯菊花茶,四周一片黄菊"
+  },
+  {
+   "key": "need_yanmu",
+   "id": 37931437,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "一簇白菊花"
+  },
+  {
+   "key": "tea_jupi_puer",
+   "id": 36873297,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "红褐色茶 + 橙片、肉桂(夜景)"
+  },
+  {
+   "key": "tea_fuling_shanyao",
+   "id": 220693,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "一根山药 + 一片切面"
+  },
+  {
+   "key": "tea_shanzha_maiya",
+   "id": 980127,
+   "cx": 0.5,
+   "cy": 0.42,
+   "z": 1.0,
+   "note": "红棕色果茶 + 红果"
+  },
+  {
+   "key": "tea_lianzi_qianshi",
+   "id": 40143319,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "陶碗里的芡实 / 莲子"
+  },
+  {
+   "key": "need_wei",
+   "id": 15707373,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "白布上一碗红枣"
+  },
+  {
+   "key": "tea_guiyuan_lianzi",
+   "id": 36766999,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "一串串鲜桂圆"
+  },
+  {
+   "key": "tea_baihe_lianzi",
+   "id": 6989863,
+   "cx": 0.46,
+   "cy": 0.55,
+   "z": 1.0,
+   "note": "白瓷盖碗:浅色汤 + 白色瓣状物 + 梨"
+  },
+  {
+   "key": "tea_o_longyan_suanzaoren_qianshi",
+   "id": 6989867,
+   "cx": 0.5,
+   "cy": 0.52,
+   "z": 1.0,
+   "note": "两碗热汤(红枣、银耳)"
+  },
+  {
+   "key": "tea_luohanguo",
+   "id": 8329970,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "玻璃碗杯:红褐茶 + 柠檬、肉桂、八角"
+  },
+  {
+   "key": "tea_fengmi_ningmeng",
+   "id": 12973240,
+   "cx": 0.5,
+   "cy": 0.52,
+   "z": 1.0,
+   "note": "柠檬水(柠檬片看得见)"
+  },
+  {
+   "key": "tea_yuzhu_maidong",
+   "id": 8329280,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "木板 + 五碗干花干果 + 一壶红褐茶"
+  },
+  {
+   "key": "tea_juhua_jinyinhua",
+   "id": 7138778,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "俯拍玻璃杯:黄绿茶 + 白花"
+  },
+  {
+   "key": "tea_shihu_maidong",
+   "id": 8329962,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "玻璃杯浅绿茶 + 茶滤"
+  },
+  {
+   "key": "tea_baihe_xueli",
+   "id": 6148201,
+   "cx": 0.5,
+   "cy": 0.56,
+   "z": 1.0,
+   "note": "两个梨 + 一杯茶 + 一朵百合"
+  },
+  {
+   "key": "tea_wumei",
+   "id": 34467117,
+   "cx": 0.5,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "深紫红色饮品(梅子罐)"
+  },
+  {
+   "key": "tea_meigui",
+   "id": 6912917,
+   "cx": 0.46,
+   "cy": 0.5,
+   "z": 1.0,
+   "note": "玻璃杯 + 粉玫瑰"
+  },
+  {
+   "key": "need_xinqing",
+   "id": 16043283,
+   "cx": 0.5,
+   "cy": 0.62,
+   "z": 1.0,
+   "note": "金边杯红琥珀茶 + 玫瑰花瓣"
+  }
+ ]
+}
