@@ -1,0 +1,525 @@
+{
+ "needs": [
+  {
+   "id": "qixue",
+   "name": "养气血",
+   "sub": "气色差、容易累、头晕心慌"
+  },
+  {
+   "id": "pilao",
+   "name": "解疲累",
+   "sub": "熬夜后、久坐、提不起劲"
+  },
+  {
+   "id": "shuimian",
+   "name": "睡得稳",
+   "sub": "入睡难、多梦、容易醒"
+  },
+  {
+   "id": "wei",
+   "name": "脾胃好",
+   "sub": "没胃口、肚子胀、大便稀"
+  },
+  {
+   "id": "yanmu",
+   "name": "眼睛亮",
+   "sub": "眼干、眼涩、看久了模糊"
+  },
+  {
+   "id": "hou",
+   "name": "嗓子润",
+   "sub": "咽干、嗓子哑、干咳"
+  },
+  {
+   "id": "xinqing",
+   "name": "心情好",
+   "sub": "压力大、胸口发堵、爱叹气"
+  }
+ ],
+ "teas": [
+  {
+   "id": "hongzao_gouqi",
+   "name": "红枣枸杞茶",
+   "need": "qixue",
+   "need2": "yanmu",
+   "needName": "养气血",
+   "warm": 0,
+   "parts": "大枣、枸杞子",
+   "effect": "补气养血、滋补肝肾",
+   "notFor": "血糖高的人少喝(红枣、枸杞都带糖);感冒发烧、拉肚子、舌苔厚腻时停"
+  },
+  {
+   "id": "guiyuan_hongzao",
+   "name": "桂圆红枣茶",
+   "need": "qixue",
+   "need2": "shuimian",
+   "needName": "养气血",
+   "warm": 1,
+   "parts": "龙眼肉、大枣",
+   "effect": "补益心脾、养血安神",
+   "notFor": "容易上火(口干、咽痛、长口疮)的人;血糖高的人;感冒发烧时"
+  },
+  {
+   "id": "huangqi_hongzao",
+   "name": "黄芪红枣茶",
+   "need": "qixue",
+   "need2": "pilao",
+   "needName": "养气血",
+   "warm": 1,
+   "parts": "黄芪、大枣",
+   "effect": "补气升阳、固表止汗",
+   "notFor": "感冒发烧、嗓子疼、上火时;手脚心发热、夜里盗汗的人"
+  },
+  {
+   "id": "dangshen_hongzao",
+   "name": "党参红枣茶",
+   "need": "qixue",
+   "need2": "wei",
+   "needName": "养气血",
+   "warm": 0,
+   "parts": "党参、大枣",
+   "effect": "健脾益肺、养血生津",
+   "notFor": "感冒发烧时;肚子胀、胸闷的人"
+  },
+  {
+   "id": "sangshen_gouqi",
+   "name": "桑椹枸杞茶",
+   "need": "qixue",
+   "need2": "shuimian",
+   "needName": "养气血",
+   "warm": -1,
+   "parts": "桑椹、枸杞子",
+   "effect": "滋阴补血、生津润燥",
+   "notFor": "容易腹泻的人;血糖高的人控制量"
+  },
+  {
+   "id": "hongzao_shengjiang",
+   "name": "红枣生姜茶",
+   "need": "qixue",
+   "need2": "wei",
+   "needName": "养气血",
+   "warm": 1,
+   "parts": "大枣、生姜",
+   "effect": "温中散寒、补气养血",
+   "notFor": "咽喉肿痛、上火、痰黄的人;胃溃疡、痔疮出血的人;晚上少喝"
+  },
+  {
+   "id": "huangjing",
+   "name": "黄精茶",
+   "need": "pilao",
+   "need2": "qixue",
+   "needName": "解疲累",
+   "warm": 0,
+   "parts": "黄精",
+   "effect": "补气养阴、健脾润肺",
+   "notFor": "感冒发烧时;痰多、舌苔厚、容易腹泻的人"
+  },
+  {
+   "id": "o_huangqi_jupi",
+   "name": "黄芪橘皮饮",
+   "need": "qixue",
+   "need2": "wei",
+   "needName": "养气血",
+   "warm": 1,
+   "parts": "黄芪、橘皮",
+   "effect": "补气、理气健脾",
+   "notFor": "感冒发烧、上火时;孕妇、哺乳期不推荐"
+  },
+  {
+   "id": "o_lianzi_baihe_zao",
+   "name": "莲子百合枣羹",
+   "need": "qixue",
+   "need2": "shuimian",
+   "needName": "养气血",
+   "warm": 0,
+   "parts": "莲子、百合、大枣、糯米 50 克",
+   "effect": "补益心脾、养血安神",
+   "notFor": "血糖高的人不加糖、少吃;肚子胀的人;风寒咳嗽的人"
+  },
+  {
+   "id": "xiyangshen_gouqi",
+   "name": "西洋参枸杞茶",
+   "need": "pilao",
+   "need2": "yanmu",
+   "needName": "解疲累",
+   "warm": -1,
+   "parts": "西洋参、枸杞子",
+   "effect": "补气养阴、清热生津",
+   "notFor": "怕冷、手脚凉、大便稀的人;感冒发烧时;吃华法林等抗凝药的人先问医生"
+  },
+  {
+   "id": "dangshen_maidong",
+   "name": "党参麦冬茶",
+   "need": "pilao",
+   "need2": "",
+   "needName": "解疲累",
+   "warm": 0,
+   "parts": "党参、麦冬",
+   "effect": "益气养阴、生津",
+   "notFor": "感冒发烧时;大便稀、肚子怕凉的人"
+  },
+  {
+   "id": "lingzhi_hongzao",
+   "name": "灵芝红枣茶",
+   "need": "pilao",
+   "need2": "shuimian",
+   "needName": "解疲累",
+   "warm": 0,
+   "parts": "灵芝、大枣",
+   "effect": "补气安神",
+   "notFor": "手术前一周停喝;器官移植后吃抗排异药的人、有自身免疫病的人先问医生"
+  },
+  {
+   "id": "huangqi_gouqi",
+   "name": "黄芪枸杞茶",
+   "need": "pilao",
+   "need2": "yanmu",
+   "needName": "解疲累",
+   "warm": 0,
+   "parts": "黄芪、枸杞子",
+   "effect": "补气、益精明目",
+   "notFor": "感冒发烧、上火、咽痛时;夜里盗汗、手脚心热的人"
+  },
+  {
+   "id": "gouqi_juhua",
+   "name": "枸杞菊花茶",
+   "need": "yanmu",
+   "need2": "pilao",
+   "needName": "眼睛亮",
+   "warm": -1,
+   "parts": "枸杞子、菊花",
+   "effect": "清肝明目、滋补肝肾",
+   "notFor": "平时怕冷、容易拉肚子的人;对菊花、蒿草过敏的人"
+  },
+  {
+   "id": "heye_shanzha",
+   "name": "荷叶山楂茶",
+   "need": "pilao",
+   "need2": "",
+   "needName": "解疲累",
+   "warm": 0,
+   "parts": "荷叶、山楂",
+   "effect": "消食化浊、行气散瘀",
+   "notFor": "胃酸多、胃溃疡、反酸的人;瘦弱、气血不足的人;吃抗凝药的人先问医生"
+  },
+  {
+   "id": "bohe_lvcha",
+   "name": "薄荷绿茶",
+   "need": "pilao",
+   "need2": "xinqing",
+   "needName": "解疲累",
+   "warm": -1,
+   "parts": "薄荷、绿茶",
+   "effect": "疏散风热、清利头目",
+   "notFor": "容易失眠的人;胃反酸的人;哺乳期;心跳快、血压高的人别喝浓的"
+  },
+  {
+   "id": "jupi_puer",
+   "name": "橘皮普洱茶",
+   "need": "wei",
+   "need2": "xinqing",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "橘皮、熟普洱茶",
+   "effect": "理气健脾、消食解腻",
+   "notFor": "容易失眠的人;胃里有烧灼感的人;干咳无痰的人"
+  },
+  {
+   "id": "o_shanzha_juhua_jueming",
+   "name": "山楂菊花决明子茶",
+   "need": "wei",
+   "need2": "yanmu",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "山楂、菊花、决明子",
+   "effect": "消食化浊、清肝明目",
+   "notFor": "孕妇慎用;胃酸多、胃溃疡的人;吃抗凝药的人先问医生"
+  },
+  {
+   "id": "o_jianpi_yin",
+   "name": "健脾饮",
+   "need": "wei",
+   "need2": "pilao",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "橘皮、荷叶、山楂、麦芽",
+   "effect": "健脾、消食化浊",
+   "notFor": "孕妇慎用;哺乳期(麦芽会回奶);胃酸多的人"
+  },
+  {
+   "id": "o_shanyao_fuling",
+   "name": "山药茯苓茶",
+   "need": "wei",
+   "need2": "pilao",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "山药、茯苓、薏苡仁、百合、大枣",
+   "effect": "健脾、渗湿",
+   "notFor": "孕妇慎用;口干、尿少的人;肚子胀的人"
+  },
+  {
+   "id": "o_shanzha_jupi",
+   "name": "山楂橘皮茶",
+   "need": "wei",
+   "need2": "pilao",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "山楂、橘皮",
+   "effect": "消食化积、理气健脾",
+   "notFor": "孕期要听医生的;胃酸多、胃溃疡的人;吃抗凝药的人先问医生"
+  },
+  {
+   "id": "suanzaoren_baihe",
+   "name": "酸枣仁百合茶",
+   "need": "shuimian",
+   "need2": "",
+   "needName": "睡得稳",
+   "warm": 0,
+   "parts": "酸枣仁、百合",
+   "effect": "养心安神、清心除烦",
+   "notFor": "容易腹泻的人;正在吃安眠药的人先问医生(叠加会更困)"
+  },
+  {
+   "id": "guiyuan_lianzi",
+   "name": "桂圆莲子茶",
+   "need": "shuimian",
+   "need2": "qixue",
+   "needName": "睡得稳",
+   "warm": 0,
+   "parts": "龙眼肉、莲子",
+   "effect": "养心安神、补益心脾",
+   "notFor": "容易上火的人;大便干结、腹胀的人;血糖高的人"
+  },
+  {
+   "id": "baihe_lianzi",
+   "name": "百合莲子茶",
+   "need": "shuimian",
+   "need2": "",
+   "needName": "睡得稳",
+   "warm": -1,
+   "parts": "百合、莲子",
+   "effect": "清心安神、补脾",
+   "notFor": "风寒咳嗽(痰白稀)的人;大便干结、腹胀的人"
+  },
+  {
+   "id": "o_longyan_suanzaoren_qianshi",
+   "name": "龙眼枣仁芡实汤",
+   "need": "shuimian",
+   "need2": "qixue",
+   "needName": "睡得稳",
+   "warm": 0,
+   "parts": "龙眼肉、酸枣仁、芡实",
+   "effect": "养心安神、补益心脾",
+   "notFor": "容易上火的人;血糖高的人控制量;正在吃安眠药的人先问医生"
+  },
+  {
+   "id": "fuling_shanyao",
+   "name": "茯苓山药茶",
+   "need": "wei",
+   "need2": "",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "茯苓、山药",
+   "effect": "健脾、渗湿",
+   "notFor": "口干、尿少的人;肚子胀的人"
+  },
+  {
+   "id": "jupi_shengjiang",
+   "name": "橘皮生姜茶",
+   "need": "wei",
+   "need2": "",
+   "needName": "脾胃好",
+   "warm": 1,
+   "parts": "橘皮、生姜",
+   "effect": "理气健脾、温中止呕",
+   "notFor": "咽喉肿痛、痰黄、胃里有烧灼感的人;晚上少喝"
+  },
+  {
+   "id": "shanzha_maiya",
+   "name": "山楂麦芽茶",
+   "need": "wei",
+   "need2": "",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "山楂、麦芽",
+   "effect": "消食化积",
+   "notFor": "胃酸多、胃溃疡、反酸的人;哺乳期(麦芽会回奶);空腹别喝"
+  },
+  {
+   "id": "lianzi_qianshi",
+   "name": "莲子芡实茶",
+   "need": "wei",
+   "need2": "",
+   "needName": "脾胃好",
+   "warm": 0,
+   "parts": "莲子、芡实",
+   "effect": "补脾止泻、益肾固精",
+   "notFor": "大便干结、腹胀的人;感冒发烧时"
+  },
+  {
+   "id": "o_sangye_juhua",
+   "name": "桑叶菊花茶",
+   "need": "yanmu",
+   "need2": "",
+   "needName": "眼睛亮",
+   "warm": -1,
+   "parts": "桑叶、菊花",
+   "effect": "清肝明目",
+   "notFor": "脾胃虚寒、大便稀的人;对菊花、蒿草过敏的人"
+  },
+  {
+   "id": "o_gouqi_juhua_jueming",
+   "name": "枸杞菊花决明饮",
+   "need": "yanmu",
+   "need2": "qixue",
+   "needName": "眼睛亮",
+   "warm": -1,
+   "parts": "枸杞子、菊花、决明子",
+   "effect": "滋补肝肾、清肝明目",
+   "notFor": "平时怕冷、容易腹泻的人;血压偏低的人;吃华法林的人留意"
+  },
+  {
+   "id": "juemingzi",
+   "name": "决明子茶",
+   "need": "yanmu",
+   "need2": "pilao",
+   "needName": "眼睛亮",
+   "warm": -1,
+   "parts": "决明子",
+   "effect": "清热明目、润肠通便",
+   "notFor": "容易腹泻、血压偏低的人;夜尿多的老人别在晚上喝"
+  },
+  {
+   "id": "luohanguo",
+   "name": "罗汉果茶",
+   "need": "hou",
+   "need2": "",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "罗汉果",
+   "effect": "清热润肺、利咽开音",
+   "notFor": "容易腹泻、怕冷的人;夜尿多的老人别在晚上喝"
+  },
+  {
+   "id": "pangdahai",
+   "name": "胖大海茶",
+   "need": "hou",
+   "need2": "",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "胖大海",
+   "effect": "清热润肺、利咽开音",
+   "notFor": "脾胃虚寒、容易腹泻的人;血压偏低、年纪大的人慎用;别长期当保健茶"
+  },
+  {
+   "id": "fengmi_ningmeng",
+   "name": "蜂蜜柠檬水",
+   "need": "hou",
+   "need2": "",
+   "needName": "嗓子润",
+   "warm": 0,
+   "parts": "蜂蜜、柠檬",
+   "effect": "生津润燥",
+   "notFor": "血糖高的人;1 岁以下婴儿(蜂蜜);胃酸多、反酸的人空腹别喝"
+  },
+  {
+   "id": "yuzhu_maidong",
+   "name": "玉竹麦冬茶",
+   "need": "hou",
+   "need2": "",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "玉竹、麦冬",
+   "effect": "养阴润燥、生津止渴",
+   "notFor": "容易腹泻、肚子怕凉的人;痰多的人"
+  },
+  {
+   "id": "jinyinhua",
+   "name": "金银花茶",
+   "need": "hou",
+   "need2": "",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "金银花",
+   "effect": "清热解毒",
+   "notFor": "脾胃虚寒、平时怕冷的人;月经期;老人别长期喝"
+  },
+  {
+   "id": "juhua_jinyinhua",
+   "name": "菊花金银花茶",
+   "need": "hou",
+   "need2": "yanmu",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "菊花、金银花",
+   "effect": "清热解毒、清肝明目",
+   "notFor": "脾胃虚寒、容易腹泻的人;血压偏低的人"
+  },
+  {
+   "id": "shihu_maidong",
+   "name": "石斛麦冬茶",
+   "need": "hou",
+   "need2": "pilao",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "铁皮石斛、麦冬",
+   "effect": "益胃生津、滋阴清热",
+   "notFor": "脾胃虚寒、大便稀的人;感冒初期"
+  },
+  {
+   "id": "baihe_xueli",
+   "name": "百合雪梨水",
+   "need": "hou",
+   "need2": "",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "百合、雪梨",
+   "effect": "养阴润肺、生津润燥",
+   "notFor": "痰多稀白(风寒咳嗽)的人;血糖高的人控制量"
+  },
+  {
+   "id": "wumei",
+   "name": "乌梅茶",
+   "need": "hou",
+   "need2": "pilao",
+   "needName": "嗓子润",
+   "warm": 0,
+   "parts": "乌梅",
+   "effect": "生津止渴",
+   "notFor": "感冒发烧、刚开始咳嗽的人;胃酸多的人"
+  },
+  {
+   "id": "o_jinyinhua_heye",
+   "name": "金银花荷叶茶",
+   "need": "hou",
+   "need2": "",
+   "needName": "嗓子润",
+   "warm": -1,
+   "parts": "金银花、荷叶、菊苣、薏苡仁、甘草",
+   "effect": "清热解毒、化浊",
+   "notFor": "孕妇慎用;脾胃虚寒、容易腹泻的人;高血压、水肿的人(里有甘草)"
+  },
+  {
+   "id": "meigui",
+   "name": "玫瑰花茶",
+   "need": "xinqing",
+   "need2": "",
+   "needName": "心情好",
+   "warm": 0,
+   "parts": "玫瑰花",
+   "effect": "行气解郁",
+   "notFor": "孕妇;月经量多的那几天;口干、手足心热的人少喝"
+  },
+  {
+   "id": "foshou",
+   "name": "佛手茶",
+   "need": "xinqing",
+   "need2": "wei",
+   "needName": "心情好",
+   "warm": 0,
+   "parts": "佛手",
+   "effect": "疏肝理气、和胃止痛",
+   "notFor": "口干、手足心热(阴虚火旺)的人少喝"
+  }
+ ]
+}

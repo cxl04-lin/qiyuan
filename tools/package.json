@@ -1,0 +1,16 @@
+{
+  "name": "yian-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "颐养四季:电脑上跑的逻辑用例和开发用的小工具。应用本体在 ../entry,用 DevEco Studio 构建",
+  "scripts": {
+    "test": "node run-tests.cjs",
+    "sync-tests": "node sync-tests.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "主模块" },
+    { "name": "EntryAbility_desc", "value": "颐养四季主入口" },
+    { "name": "EntryAbility_label", "value": "颐养四季" },
+    { "name": "EntryFormAbility_label", "value": "颐养四季 · 今日养生茶" },
+    { "name": "EntryFormAbility_desc", "value": "今日养生茶和做法、现在该吃的药、血压，还能提醒吃药、一键呼救" },
+    { "name": "form_sos_label", "value": "颐养四季 · 紧急呼救" },
+    { "name": "form_sos_desc", "value": "整张卡片就是一颗紧急呼救按钮，点一下马上通知家人并拨号" },
+    { "name": "form_call_label", "value": "颐养四季 · 亲情呼叫" },
+    { "name": "form_call_desc", "value": "首位紧急联系人，点一下拨打电话" },
+    { "name": "form_health_label", "value": "颐养四季 · 健康速览" },
+    { "name": "form_health_desc", "value": "最近血压和趋势、脉率、今日用药进度" },
+    { "name": "form_care_label", "value": "颐养四季 · 今日养生茶" },
+    { "name": "form_care_desc", "value": "当季适合今天的一款养生茶，点开看材料和做法" },
+    { "name": "YianAgentAbility_label", "value": "颐养助手" },
+    { "name": "YianAgentAbility_desc", "value": "颐养四季里的助手：在小艺里提醒吃药、记血压、联系家人、问健康问题，由本机的颐养助手答话办事" },
+    { "name": "microphone_permission_reason", "value": "用于语音录入健康数据与语音交互提醒" },
+    { "name": "bluetooth_permission_reason", "value": "用于连接血压计，读取测得的血压和脉率" }
+  ]
+}

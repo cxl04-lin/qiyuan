@@ -1,0 +1,88 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "EntryAbility",
+    "deviceTypes": [
+      "default",
+      "tablet",
+      "2in1"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.INTERNET"
+      },
+      {
+        // 连蓝牙血压计:扫描、连接、读数(测血压页"用血压计直接传"),见 common/BleBp。要用户手动同意,第一次点"连接"时弹框
+        "name": "ohos.permission.ACCESS_BLUETOOTH",
+        "reason": "$string:bluetooth_permission_reason",
+        "usedScene": {
+          "abilities": ["EntryAbility"],
+          "when": "inuse"
+        }
+      }
+    ],
+    "abilities": [
+      {
+        "name": "EntryAbility",
+        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:app_icon",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        // 支持的窗口模式:全屏、分屏;不开放悬浮窗。电脑(2in1,自由窗口)上默认会开成一个悬浮小窗,界面只占中间一条,
+        // 所以去掉 floating,再配下面的 isMaximize,电脑上启动就是最大化(铺满整屏)。手机、平板不受影响(平板照样能分屏)。
+        // 依据:官方文档《窗口元数据配置》——isMaximize 仅在 PC/2in1 生效,且 supportWindowMode 里要有 "fullscreen"
+        "supportWindowMode": ["fullscreen", "split"],
+        "metadata": [
+          {
+            "name": "ohos.ability.window.isMaximize",
+            "value": "true"
+          }
+        ],
+        "skills": [
+          {
+            "entities": ["entity.system.home"],
+            "actions": ["action.system.home"]
+          }
+        ]
+      }
+    ],
+    "extensionAbilities": [
+      {
+        "name": "EntryFormAbility",
+        "srcEntry": "./ets/entryformability/EntryFormAbility.ets",
+        "label": "$string:EntryFormAbility_label",
+        "description": "$string:EntryFormAbility_desc",
+        "type": "form",
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+        ]
+      },
+      {
+        "name": "YianAgentAbility",
+        "srcEntry": "./ets/agentability/YianAgentAbility.ets",
+        "label": "$string:YianAgentAbility_label",
+        "description": "$string:YianAgentAbility_desc",
+        "icon": "$media:app_icon",
+        "type": "agent",
+        "exported": true,
+        "metadata": [
+          {
+            "name": "ohos.extension.agent",
+            "resource": "$profile:agent_config"
+          }
+        ]
+      }
+    ]
+  }
+}
