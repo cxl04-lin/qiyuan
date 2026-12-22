@@ -1,0 +1,16 @@
+{
+  "src": [
+    "pages/Login",
+    "pages/Index",
+    "pages/ElderMain",
+    "pages/FamilyMain",
+    "pages/AddMedicine",
+    "pages/MeasureVitals",
+    "pages/AiAssistant",
+    "pages/MessageCenter",
+    "pages/TeaDetail",
+    "pages/TeaList",
+    "pages/DietPage",
+    "pages/CareSources"
+  ]
+}

@@ -1,0 +1,946 @@
+{
+ "tea_hongzao_gouqi": {
+  "id": 20632734,
+  "url": "https://www.pexels.com/photo/top-view-of-a-cup-of-tea-and-dried-dates-20632734",
+  "src": "https://images.pexels.com/photos/20632734/pexels-photo-20632734.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "红花纹瓷杯深红茶,姜黄绸布上摆着一颗干红枣;红枣对得上,没有枸杞",
+  "file": "final/tea_hongzao_gouqi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.385,
+   "zoom": 1.0
+  }
+ },
+ "tea_guiyuan_hongzao": {
+  "id": 20632751,
+  "url": "https://www.pexels.com/photo/top-view-of-a-cup-of-tea-and-dried-dates-20632751",
+  "src": "https://images.pexels.com/photos/20632751/pexels-photo-20632751.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍白瓷杯深红茶,旁边一小碗和几颗干红枣;红枣对得上,没有桂圆",
+  "file": "final/tea_guiyuan_hongzao.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "tea_huangqi_hongzao": {
+  "id": 40380323,
+  "url": "https://www.pexels.com/photo/apple-and-quince-tea-with-slices-on-checkered-cloth-40380323",
+  "src": "https://images.pexels.com/photos/40380323/pexels-photo-40380323.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍白瓷杯,茶里泡着苹果片,周围苹果和榅桲,格子布",
+  "file": "final/tea_huangqi_hongzao.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.53,
+   "zoom": 1.0
+  }
+ },
+ "tea_dangshen_hongzao": {
+  "id": 38958415,
+  "url": "https://www.pexels.com/photo/glass-teapot-and-cup-with-herbal-tea-and-spices-38958415",
+  "src": "https://images.pexels.com/photos/38958415/pexels-photo-38958415.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯红琥珀茶 + 玻璃壶,旁边肉桂棒和八角",
+  "file": "final/tea_dangshen_hongzao.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.49,
+   "zoom": 1.0
+  }
+ },
+ "tea_sangshen_gouqi": {
+  "id": 5742744,
+  "url": "https://www.pexels.com/photo/a-glass-of-cranberry-juice-with-rosemary-5742744",
+  "src": "https://images.pexels.com/photos/5742744/pexels-photo-5742744.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯蔓越莓热饮 + 一枝迷迭香,亚麻布;红果子像桑椹枸杞的色",
+  "file": "final/tea_sangshen_gouqi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.46,
+   "zoom": 1.0
+  }
+ },
+ "tea_hongzao_shengjiang": {
+  "id": 34928356,
+  "url": "https://www.pexels.com/photo/warm-honey-ginger-tea-with-honey-jar-34928356",
+  "src": "https://images.pexels.com/photos/34928356/pexels-photo-34928356.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯琥珀姜茶 + 蜂蜜罐、蜂蜜搅棒、鲜姜;生姜对得上",
+  "file": "final/tea_hongzao_shengjiang.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.47,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_huangqi_jupi": {
+  "id": 4466915,
+  "url": "https://www.pexels.com/photo/cup-of-tea-with-lemon-4466915",
+  "src": "https://images.pexels.com/photos/4466915/pexels-photo-4466915.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍白瓷杯琥珀茶,茶里泡着干柠檬片;干柑橘片像橘皮",
+  "file": "final/tea_o_huangqi_jupi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.48,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_lianzi_baihe_zao": {
+  "id": 17250503,
+  "url": "https://www.pexels.com/photo/petals-in-tea-glass-17250503",
+  "src": "https://images.pexels.com/photos/17250503/pexels-photo-17250503.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍玻璃杯琥珀茶,漂着几朵粉白小花,白底",
+  "file": "final/tea_o_lianzi_baihe_zao.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.62,
+   "zoom": 0.9
+  }
+ },
+ "need_qixue": {
+  "id": 29632044,
+  "url": "https://www.pexels.com/photo/elegant-herbal-tea-in-glass-cup-with-floral-decor-29632044",
+  "src": "https://images.pexels.com/photos/29632044/pexels-photo-29632044.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "竖纹玻璃杯红棕茶 + 散落的红花瓣,白纱布(竖纹杯系列第 1 张)",
+  "file": "final/need_qixue.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.63,
+   "zoom": 1.0
+  }
+ },
+ "tea_huangjing": {
+  "id": 33489602,
+  "url": "https://www.pexels.com/photo/elegant-cup-of-tea-in-morning-light-scene-33489602",
+  "src": "https://images.pexels.com/photos/33489602/pexels-photo-33489602.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "碎花瓷杯琥珀茶,晨光斜照在亚麻布上",
+  "file": "final/tea_huangjing.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.45,
+   "zoom": 1.0
+  }
+ },
+ "tea_xiyangshen_gouqi": {
+  "id": 35240989,
+  "url": "https://www.pexels.com/photo/refreshing-basil-herbal-tea-in-glass-cup-35240989",
+  "src": "https://images.pexels.com/photos/35240989/pexels-photo-35240989.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "玻璃杯浅黄绿茶 + 几片绿叶,白底",
+  "file": "final/tea_xiyangshen_gouqi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.25,
+   "zoom": 1.0
+  }
+ },
+ "tea_dangshen_maidong": {
+  "id": 1362537,
+  "url": "https://www.pexels.com/photo/clear-glass-teapot-set-1362537",
+  "src": "https://images.pexels.com/photos/1362537/pexels-photo-1362537.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "玻璃壶 + 玻璃杯浅黄茶,旁边一小盆绿植",
+  "file": "final/tea_dangshen_maidong.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.45,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "tea_lingzhi_hongzao": {
+  "id": 30216010,
+  "url": "https://www.pexels.com/photo/cozy-morning-tea-with-flowers-and-sunlight-30216010",
+  "src": "https://images.pexels.com/photos/30216010/pexels-photo-30216010.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "琥珀色玻璃杯茶放在奶白针织毯上,旁边一瓶小花",
+  "file": "final/tea_lingzhi_hongzao.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.47,
+   "zoom": 1.0
+  }
+ },
+ "tea_huangqi_gouqi": {
+  "id": 7470519,
+  "url": "https://www.pexels.com/photo/photograph-of-tea-being-poured-into-a-ceramic-cup-7470519",
+  "src": "https://images.pexels.com/photos/7470519/pexels-photo-7470519.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "花瓷杯里正倒入带花瓣的茶,米色布",
+  "file": "final/tea_huangqi_gouqi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.6,
+   "zoom": 1.0
+  }
+ },
+ "tea_heye_shanzha": {
+  "id": 14518597,
+  "url": "https://www.pexels.com/photo/ceramic-teapot-with-berries-in-it-and-two-cups-14518597",
+  "src": "https://images.pexels.com/photos/14518597/pexels-photo-14518597.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍薄荷绿茶壶 + 两个青瓷杯,壶里和旁边有树莓;绿叶 + 红果子",
+  "file": "final/tea_heye_shanzha.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.45,
+   "zoom": 1.0
+  }
+ },
+ "tea_bohe_lvcha": {
+  "id": 37454564,
+  "url": "https://www.pexels.com/photo/refreshing-herbal-tea-infusion-in-glass-mug-37454564",
+  "src": "https://images.pexels.com/photos/37454564/pexels-photo-37454564.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "exact",
+  "note": "俯拍玻璃杯绿茶,里面是薄荷叶和柠檬草",
+  "file": "final/tea_bohe_lvcha.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "need_pilao": {
+  "id": 34928358,
+  "url": "https://www.pexels.com/photo/34928358",
+  "src": "https://images.pexels.com/photos/34928358/pexels-photo-34928358.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯琥珀茶 + 蜂蜜搅棒、蜂蜜罐、鲜姜,白底(姜蜜系列第 2 张)",
+  "file": "final/need_pilao.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.46,
+   "zoom": 1.0
+  }
+ },
+ "tea_gouqi_juhua": {
+  "id": 38229262,
+  "url": "https://www.pexels.com/photo/glass-cup-with-floral-tea-on-white-background-38229262",
+  "src": "https://images.pexels.com/photos/38229262/pexels-photo-38229262.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯浅黄茶 + 玻璃碟,旁边几朵金黄菊花似的黄花,白底",
+  "file": "final/tea_gouqi_juhua.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.375,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_sangye_juhua": {
+  "id": 38323811,
+  "url": "https://www.pexels.com/photo/elegant-herbal-tea-with-yellow-flowers-38323811",
+  "src": "https://images.pexels.com/photos/38323811/pexels-photo-38323811.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍玻璃杯浅茶,漂着一朵黄花,旁边两朵金黄菊花(和上一张同组第 2 张)",
+  "file": "final/tea_o_sangye_juhua.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.31,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_gouqi_juhua_jueming": {
+  "id": 17125156,
+  "url": "https://www.pexels.com/photo/cup-of-tea-with-chamomiles-17125156",
+  "src": "https://images.pexels.com/photos/17125156/pexels-photo-17125156.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍白瓷杯,茶里漂着几朵白菊似的小雏菊,白纱布",
+  "file": "final/tea_o_gouqi_juhua_jueming.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.47,
+   "zoom": 1.0
+  }
+ },
+ "tea_juemingzi": {
+  "id": 8329930,
+  "url": "https://www.pexels.com/photo/glass-teapot-with-fresh-tea-8329930",
+  "src": "https://images.pexels.com/photos/8329930/pexels-photo-8329930.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "玻璃壶金黄茶,里面一朵花茶,浅木底",
+  "file": "final/tea_juemingzi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.37,
+   "zoom": 1.0
+  }
+ },
+ "need_yanmu": {
+  "id": 29632070,
+  "url": "https://www.pexels.com/photo/chrysanthemum-tea-with-flowers-in-a-basket-29632070",
+  "src": "https://images.pexels.com/photos/29632070/pexels-photo-29632070.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "竖纹玻璃杯浅黄茶放在藤篮里,周围一圈黄菊花(竖纹杯系列第 2 张)",
+  "file": "final/need_yanmu.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.505,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "tea_jupi_puer": {
+  "id": 3522560,
+  "url": "https://www.pexels.com/photo/clear-glass-cup-with-red-liquid-3522560",
+  "src": "https://images.pexels.com/photos/3522560/pexels-photo-3522560.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯深红普洱色茶 + 一片干血橙,周围干苹果圈、肉桂、八角",
+  "file": "final/tea_jupi_puer.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_shanzha_juhua_jueming": {
+  "id": 38278291,
+  "url": "https://www.pexels.com/photo/refreshing-hibiscus-tea-with-vibrant-red-flowers-38278291",
+  "src": "https://images.pexels.com/photos/38278291/pexels-photo-38278291.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯红琥珀茶 + 几朵红花和花瓣,白底",
+  "file": "final/tea_o_shanzha_juhua_jueming.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.49,
+   "cy": 0.35,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_jianpi_yin": {
+  "id": 33934671,
+  "url": "https://www.pexels.com/photo/tea-with-lemon-and-fresh-apples-on-wooden-table-33934671",
+  "src": "https://images.pexels.com/photos/33934671/pexels-photo-33934671.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "豹纹瓷杯柠檬茶的杯口特写(裁成特写是为了避开木托盘右下角刻着的商标;原图里旁边还有柿子和苹果)",
+  "file": "final/tea_o_jianpi_yin.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.276,
+   "cy": 0.514,
+   "zoom": 0.6
+  }
+ },
+ "tea_o_shanyao_fuling": {
+  "id": 6690220,
+  "url": "https://www.pexels.com/photo/close-up-shot-of-a-cup-of-tea-6690220",
+  "src": "https://images.pexels.com/photos/6690220/pexels-photo-6690220.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "米色马克杯琥珀茶 + 同色碟,白色针织毯",
+  "file": "final/tea_o_shanyao_fuling.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.27,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_shanzha_jupi": {
+  "id": 5946754,
+  "url": "https://www.pexels.com/photo/delicious-hot-tea-with-lemon-5946754",
+  "src": "https://images.pexels.com/photos/5946754/pexels-photo-5946754.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍白瓷杯红琥珀茶 + 一片柠檬,碎花碟;柑橘片像橘皮",
+  "file": "final/tea_o_shanzha_jupi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.4,
+   "zoom": 1.0
+  }
+ },
+ "tea_fuling_shanyao": {
+  "id": 6154065,
+  "url": "https://www.pexels.com/photo/white-ceramic-tea-cup-on-white-ceramic-saucer-6154065",
+  "src": "https://images.pexels.com/photos/6154065/pexels-photo-6154065.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "白瓷杯 + 白瓷碟盛着茶,旁边水晶杯,浅色桌布",
+  "file": "final/tea_fuling_shanyao.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.53,
+   "zoom": 1.0
+  }
+ },
+ "tea_jupi_shengjiang": {
+  "id": 6962419,
+  "url": "https://www.pexels.com/photo/cup-of-ginger-tea-with-cinnamon-sticks-6962419",
+  "src": "https://images.pexels.com/photos/6962419/pexels-photo-6962419.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍灰蓝瓷杯,茶里插着肉桂棒,旁边鲜姜和肉桂;生姜对得上",
+  "file": "final/tea_jupi_shengjiang.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.3,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "tea_shanzha_maiya": {
+  "id": 19826004,
+  "url": "https://www.pexels.com/photo/tea-and-flower-bouquet-19826004",
+  "src": "https://images.pexels.com/photos/19826004/pexels-photo-19826004.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "俯拍玻璃杯琥珀茶 + 一朵白花,上方一束白色小花(和桂圆莲子茶同组第 2 张)",
+  "file": "final/tea_shanzha_maiya.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.62,
+   "zoom": 1.0
+  }
+ },
+ "tea_lianzi_qianshi": {
+  "id": 11551852,
+  "url": "https://www.pexels.com/photo/photo-of-glasses-with-green-tea-11551852",
+  "src": "https://images.pexels.com/photos/11551852/pexels-photo-11551852.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "玻璃壶 + 两只小玻璃杯淡茶,编织托盘,大理石白底",
+  "file": "final/tea_lianzi_qianshi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.44,
+   "zoom": 1.0
+  }
+ },
+ "need_wei": {
+  "id": 6962415,
+  "url": "https://www.pexels.com/photo/cup-of-tea-beside-a-ginger-6962415",
+  "src": "https://images.pexels.com/photos/6962415/pexels-photo-6962415.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍木托盘:一杯茶 + 鲜姜片和肉桂棒,浅蓝灰底",
+  "file": "final/need_wei.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "tea_suanzaoren_baihe": {
+  "id": 9184612,
+  "url": "https://www.pexels.com/photo/a-cup-of-tea-with-flowers-9184612",
+  "src": "https://images.pexels.com/photos/9184612/pexels-photo-9184612.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "几何纹瓷杯,茶里漂着洋甘菊,藕粉色亚麻布",
+  "file": "final/tea_suanzaoren_baihe.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.42,
+   "zoom": 1.0
+  }
+ },
+ "tea_guiyuan_lianzi": {
+  "id": 19826009,
+  "url": "https://www.pexels.com/photo/19826009",
+  "src": "https://images.pexels.com/photos/19826009/pexels-photo-19826009.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯琥珀茶 + 几朵白花,玻璃碟,白底",
+  "file": "final/tea_guiyuan_lianzi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.46,
+   "zoom": 1.0
+  }
+ },
+ "tea_baihe_lianzi": {
+  "id": 6913383,
+  "url": "https://www.pexels.com/photo/green-tea-with-blooming-chrysanthemum-near-eucalyptus-on-table-6913383",
+  "src": "https://images.pexels.com/photos/6913383/pexels-photo-6913383.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "珐琅杯茶里一朵白雏菊,编织杯垫,旁边尤加利",
+  "file": "final/tea_baihe_lianzi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.6,
+   "cy": 0.6,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_longyan_suanzaoren_qianshi": {
+  "id": 6691484,
+  "url": "https://www.pexels.com/photo/top-view-of-a-cup-of-tea-6691484",
+  "src": "https://images.pexels.com/photos/6691484/pexels-photo-6691484.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "俯拍琥珀茶杯放在木板上,条纹针织毯",
+  "file": "final/tea_o_longyan_suanzaoren_qianshi.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.46,
+   "zoom": 1.0
+  }
+ },
+ "need_shuimian": {
+  "id": 14127817,
+  "url": "https://www.pexels.com/photo/a-bouquet-of-lavender-flowers-beside-a-cup-of-tea-14127817",
+  "src": "https://images.pexels.com/photos/14127817/pexels-photo-14127817.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍玻璃杯深琥珀茶 + 一束薰衣草,米粉色底",
+  "file": "final/need_shuimian.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.61,
+   "zoom": 1.0
+  }
+ },
+ "tea_luohanguo": {
+  "id": 5774650,
+  "url": "https://www.pexels.com/photo/close-up-shot-of-a-cup-of-tea-on-a-saucer-5774650",
+  "src": "https://images.pexels.com/photos/5774650/pexels-photo-5774650.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "白瓷杯琥珀茶 + 碎花碟和银勺,浅木桌上",
+  "file": "final/tea_luohanguo.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.43,
+   "cy": 0.4,
+   "zoom": 1.0
+  }
+ },
+ "tea_pangdahai": {
+  "id": 29050880,
+  "url": "https://www.pexels.com/photo/double-walled-glass-cup-with-green-tea-on-wicker-surface-29050880",
+  "src": "https://images.pexels.com/photos/29050880/pexels-photo-29050880.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "双层玻璃杯淡黄绿茶,编织垫,后面一罐蜂蜜",
+  "file": "final/tea_pangdahai.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.53,
+   "zoom": 1.0
+  }
+ },
+ "tea_fengmi_ningmeng": {
+  "id": 18581551,
+  "url": "https://www.pexels.com/photo/honey-in-a-jar-on-a-table-18581551",
+  "src": "https://images.pexels.com/photos/18581551/pexels-photo-18581551.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "exact",
+  "note": "玻璃杯蜂蜜柠檬茶(柠檬片)+ 玻璃碟上的蜂蜜搅棒,后面两罐蜂蜜",
+  "file": "final/tea_fengmi_ningmeng.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.58,
+   "zoom": 1.0
+  }
+ },
+ "tea_yuzhu_maidong": {
+  "id": 38348894,
+  "url": "https://www.pexels.com/photo/herbal-tea-in-glass-cup-with-rosemary-38348894",
+  "src": "https://images.pexels.com/photos/38348894/pexels-photo-38348894.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "玻璃杯浅茶 + 一枝迷迭香,白底",
+  "file": "final/tea_yuzhu_maidong.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.37,
+   "zoom": 1.0
+  }
+ },
+ "tea_jinyinhua": {
+  "id": 30686038,
+  "url": "https://www.pexels.com/photo/30686038",
+  "src": "https://images.pexels.com/photos/30686038/pexels-photo-30686038.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "碎花瓷杯淡茶 + 碎花瓷壶,木托盘上摆着草莓,户外阳光",
+  "file": "final/tea_jinyinhua.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.6,
+   "cy": 0.38,
+   "zoom": 1.0
+  }
+ },
+ "tea_juhua_jinyinhua": {
+  "id": 7138780,
+  "url": "https://www.pexels.com/photo/cup-of-aromatic-jasmine-tea-served-on-table-in-garden-7138780",
+  "src": "https://images.pexels.com/photos/7138780/pexels-photo-7138780.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯琥珀茶 + 几朵白色茉莉,浅木桌,冒着热气",
+  "file": "final/tea_juhua_jinyinhua.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.42,
+   "cy": 0.6,
+   "zoom": 1.0
+  }
+ },
+ "tea_shihu_maidong": {
+  "id": 38343375,
+  "url": "https://www.pexels.com/photo/moringa-herbal-tea-in-glass-cup-with-leaves-38343375",
+  "src": "https://images.pexels.com/photos/38343375/pexels-photo-38343375.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯淡茶里泡着绿叶,白底",
+  "file": "final/tea_shihu_maidong.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.63,
+   "zoom": 1.0
+  }
+ },
+ "tea_baihe_xueli": {
+  "id": 37863108,
+  "url": "https://www.pexels.com/photo/flat-lay-of-tea-with-lemon-and-nuts-on-bamboo-tray-37863108",
+  "src": "https://images.pexels.com/photos/37863108/pexels-photo-37863108.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "俯拍竹托盘:一杯柠檬茶 + 核桃、蓝莓、百里香,浅灰底",
+  "file": "final/tea_baihe_xueli.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.6,
+   "cy": 0.39,
+   "zoom": 1.0
+  }
+ },
+ "tea_wumei": {
+  "id": 905485,
+  "url": "https://www.pexels.com/photo/teacup-with-tea-905485",
+  "src": "https://images.pexels.com/photos/905485/pexels-photo-905485.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯深红热茶冒着热气,编织垫;乌梅色",
+  "file": "final/tea_wumei.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.56,
+   "zoom": 1.0
+  }
+ },
+ "tea_o_jinyinhua_heye": {
+  "id": 32563087,
+  "url": "https://www.pexels.com/photo/aesthetic-flat-lay-of-herbal-tea-with-leaves-32563087",
+  "src": "https://images.pexels.com/photos/32563087/pexels-photo-32563087.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍小玻璃杯薄荷茶 + 白瓷壶,旁边一大把绿叶",
+  "file": "final/tea_o_jinyinhua_heye.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.4,
+   "cy": 0.64,
+   "zoom": 0.786
+  }
+ },
+ "need_hou": {
+  "id": 36873287,
+  "url": "https://www.pexels.com/photo/36873287",
+  "src": "https://images.pexels.com/photos/36873287/pexels-photo-36873287.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃杯淡柠檬茶 + 切开的柠檬和姜,白色桌面",
+  "file": "final/need_hou.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.3,
+   "zoom": 1.0
+  }
+ },
+ "tea_meigui": {
+  "id": 37649546,
+  "url": "https://www.pexels.com/photo/minimalistic-herbal-tea-with-purple-flowers-37649546",
+  "src": "https://images.pexels.com/photos/37649546/pexels-photo-37649546.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍玻璃杯粉红茶 + 几颗玫瑰花苞似的粉紫小球花,白底",
+  "file": "final/tea_meigui.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "tea_foshou": {
+  "id": 34835062,
+  "url": "https://www.pexels.com/photo/elegant-tea-set-with-lemon-slice-on-white-linen-34835062",
+  "src": "https://images.pexels.com/photos/34835062/pexels-photo-34835062.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "灰绿瓷杯淡茶 + 一片柠檬,后面同款瓷壶,白色亚麻布;柑橘对得上",
+  "file": "final/tea_foshou.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "need_xinqing": {
+  "id": 5389404,
+  "url": "https://www.pexels.com/photo/glass-mug-of-herbal-tea-near-teapot-5389404",
+  "src": "https://images.pexels.com/photos/5389404/pexels-photo-5389404.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "玻璃壶 + 玻璃杯粉红花茶,白底",
+  "file": "final/need_xinqing.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.3,
+   "cy": 0.5,
+   "zoom": 1.0
+  }
+ },
+ "need_all": {
+  "id": 34967514,
+  "url": "https://www.pexels.com/photo/elegant-floral-herbal-tea-in-china-cup-34967514",
+  "src": "https://images.pexels.com/photos/34967514/pexels-photo-34967514.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "俯拍青花瓷杯琥珀茶 + 几枝粉白小花,碎花桌布",
+  "file": "final/need_all.jpg",
+  "size": [
+   576,
+   576
+  ],
+  "crop": {
+   "cx": 0.5,
+   "cy": 0.57,
+   "zoom": 0.85
+  }
+ },
+ "season_chun": {
+  "id": 38229262,
+  "url": "https://www.pexels.com/photo/glass-cup-with-floral-tea-on-white-background-38229262",
+  "src": "https://images.pexels.com/photos/38229262/pexels-photo-38229262.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "春 · 枸杞菊花茶 38229262 的横版:杯子在上半部正中(纵向 20%~60%),整只落在轮播露出的横带里,右下角是黄花(和对应那款茶的方图是同一张照片)",
+  "file": "final/season_chun.jpg",
+  "size": [
+   960,
+   640
+  ],
+  "crop": {
+   "top": 0.175
+  }
+ },
+ "season_xia": {
+  "id": 30686038,
+  "url": "https://www.pexels.com/photo/30686038",
+  "src": "https://images.pexels.com/photos/30686038/pexels-photo-30686038.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "夏 · 金银花茶 30686038 的横版:杯子在右上(纵向 21%~55%),整只落在横带里,左边瓷壶、下面草莓(和对应那款茶的方图是同一张照片)",
+  "file": "final/season_xia.jpg",
+  "size": [
+   960,
+   640
+  ],
+  "crop": {
+   "top": 0.0
+  }
+ },
+ "season_qiu": {
+  "id": 37863108,
+  "url": "https://www.pexels.com/photo/flat-lay-of-tea-with-lemon-and-nuts-on-bamboo-tray-37863108",
+  "src": "https://images.pexels.com/photos/37863108/pexels-photo-37863108.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "generic",
+  "note": "秋 · 百合雪梨水 37863108 的横版:杯子在右上(纵向 27%~55%),整只落在横带里,左边核桃蓝莓(和对应那款茶的方图是同一张照片)",
+  "file": "final/season_qiu.jpg",
+  "size": [
+   960,
+   640
+  ],
+  "crop": {
+   "top": 0.0
+  }
+ },
+ "season_dong": {
+  "id": 20632751,
+  "url": "https://www.pexels.com/photo/top-view-of-a-cup-of-tea-and-dried-dates-20632751",
+  "src": "https://images.pexels.com/photos/20632751/pexels-photo-20632751.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  "rating": "close",
+  "note": "冬 · 桂圆红枣茶 20632751 的横版:杯子在画面正中(纵向 28%~65%),整只落在横带里,左边红枣和姜黄绸布(和对应那款茶的方图是同一张照片)",
+  "file": "final/season_dong.jpg",
+  "size": [
+   960,
+   640
+  ],
+  "crop": {
+   "top": 0.0
+  }
+ }
+}

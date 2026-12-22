@@ -1,0 +1,83 @@
+{
+  "agentCards": [
+    {
+      "agentId": "yian_assistant",
+      "name": "颐养助手",
+      "description": "居家养老与用药助手：提醒并记录老人服药、记录血压脉率、查看健康情况、联系家人。可以直接说“我吃过药了”“记血压 136 84”“给女儿打电话”“血压高要注意什么”。数据只在本机处理。",
+      "version": "1.0.0",
+      "iconUrl": "https://example.com/yian-assistant.png",
+      "category": "health",
+      "capabilities": {
+        "streaming": false,
+        "pushNotifications": false,
+        "stateTransitionHistory": false
+      },
+      "defaultInputModes": ["text/plain"],
+      "defaultOutputModes": ["text/plain"],
+      "skills": [
+        {
+          "id": "med_checkin",
+          "name": "用药提醒与打卡",
+          "description": "提醒老人按时服药并念出现在该吃的药；老人说“吃过了”就替他记录服药打卡，也可以问今天吃了多少、还剩哪顿。",
+          "tags": ["用药", "吃药", "提醒", "打卡", "服药"],
+          "examples": [
+            "提醒奶奶吃药",
+            "午饭的药吃了",
+            "我吃过药了",
+            "今天的药吃完了吗"
+          ]
+        },
+        {
+          "id": "vitals_record",
+          "name": "记录血压脉率",
+          "description": "把血压计上的数字记进老人的健康档案，血压偏高时提醒并通知家人；也可以问最近的血压和脉率情况。",
+          "tags": ["血压", "脉率", "心率", "记录", "健康档案"],
+          "examples": [
+            "记血压 136 84 脉率 76",
+            "记血压 136 84 心率 76",
+            "录入血压 148/92",
+            "最近血压正常吗"
+          ]
+        },
+        {
+          "id": "health_advice",
+          "name": "健康与用药咨询",
+          "description": "用老人听得懂的话讲血压偏高、头晕、胸闷等常见不适该怎么办，以及常用药怎么吃、注意什么。",
+          "tags": ["健康咨询", "症状", "药品用法", "养生"],
+          "examples": [
+            "血压高要注意什么",
+            "头晕怎么办",
+            "氨氯地平怎么吃"
+          ]
+        },
+        {
+          "id": "family_call",
+          "name": "联系家人与紧急呼叫",
+          "description": "给子女、亲属打电话；紧急情况下通知家人并拨打第一联系人。",
+          "tags": ["打电话", "联系家人", "紧急呼叫", "求助"],
+          "examples": [
+            "给女儿打电话",
+            "呼叫家人"
+          ]
+        },
+        {
+          "id": "family_care",
+          "name": "家人远程关怀",
+          "description": "家人查看老人今天的整体情况、总结风险、生成并分享健康周报，或者给老人发吃药提醒。",
+          "tags": ["家人", "周报", "风险汇总", "远程提醒"],
+          "examples": [
+            "总结今日风险",
+            "把周报发给家人",
+            "今天情况怎么样"
+          ]
+        }
+      ],
+      "extension": "{\"introduction\":\"您好，我是颐养助手。吃药、量血压、给家人打电话，您直接说就行。\",\"protocolVersion\":\"1.0\"}",
+      "appInfo": {
+        "bundleName": "com.yian.saiti",
+        "moduleName": "entry",
+        "abilityName": "YianAgentAbility"
+      }
+    }
+  ]
+}
