@@ -1,6 +1,6 @@
 // 这一份是从开发工作目录同步来的副本,由 tools/sync-tests.cjs 生成;路径按 tests/_proj.cjs 自己找。
 // 用法: node tools/tests/mibeacon-test.cjs
-// Logic test for common/MiBeacon.ets of the 颐安守护 app (米家血压计 ihealth.bpm.bpx1 的广播解码).
+// Logic test for common/MiBeacon.ets of the 颐养四季 app (米家血压计 ihealth.bpm.bpx1 的广播解码).
 // Runs on the PC without a phone: the .ets file is transpiled with DevEco's bundled TypeScript and executed in Node.
 // The MiBeacon vectors are copied from the test fixtures of the open-source reference implementation
 // (github.com/gainaixiaobing/mijia-bp-health-bridge, MIT); the AES block vector is FIPS-197 appendix C.1.

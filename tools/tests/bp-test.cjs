@@ -1,6 +1,6 @@
 // 这一份是从开发工作目录同步来的副本,由 tools/sync-tests.cjs 生成;路径按 tests/_proj.cjs 自己找。
 // 用法: node tools/tests/bp-test.cjs
-// Logic test for the Bluetooth blood pressure code in common/BleBp.ets of the 颐安守护 app.
+// Logic test for the Bluetooth blood pressure code in common/BleBp.ets of the 颐养四季 app.
 // Runs on the PC without a phone: BleBp.ets is transpiled with DevEco's bundled TypeScript and executed in Node against
 // a fake BLE stack. The scan packets and the GATT tables used here were recorded from real devices on 2026-12-17
 // (米家智能电子血压计 ihealth.bpm.bpx1 = private Xiaomi protocol, no standard blood pressure service).

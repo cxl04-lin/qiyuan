@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title 颐安守护 - USB 隧道(后台 8000 / 消息 1883)
+title 颐养四季 - USB 隧道(后台 8000 / 消息 1883)
 REM ============================================================
 REM  设备和电脑不在同一个 Wi-Fi 时(比如设备连的是 192.168.1.x、后台在 10.134.10.70),
 REM  App 连不到电脑上的后台:登录变成"离线登录",语音播报、数据同步、两台设备之间的互通都会断。
@@ -36,7 +36,7 @@ if not defined PY (
   exit /b 1
 )
 
-start "颐安守护-USB隧道守护" /min cmd /c "%PY% -I -X utf8 -u usb_tunnel.py"
+start "颐养四季-USB隧道守护" /min cmd /c "%PY% -I -X utf8 -u usb_tunnel.py"
 timeout /t 3 /nobreak >nul
 
 echo.

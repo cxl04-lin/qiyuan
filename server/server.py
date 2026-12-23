@@ -657,7 +657,7 @@ def render_dashboard():
     # 看板每 2 秒拉一次 /api/data 原地刷新(不整页重载),App 的同步一落盘这里立刻可见;
     # 「鉴权流水」默认收起(标题行始终显示今日汇总),点标题展开/收起,选择记在浏览器本机
     return """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<title>颐安 · 后台数据看板</title>
+<title>颐养四季 · 后台数据看板</title>
 <style>
 body{font-family:"Microsoft YaHei",sans-serif;background:#F4F3FC;color:#1E1B3A;margin:0;padding:24px;}
 .wrap{max-width:1100px;margin:0 auto;}
@@ -689,7 +689,7 @@ th{color:#68638C;font-weight:600;background:#F8F7FE;}
 .accounts th,.accounts td{white-space:nowrap;}
 .accounts th:last-child,.accounts td:last-child{white-space:normal;}
 </style></head><body><div class="wrap">
-<h1>颐安居家养老 · 后台数据中心</h1>
+<h1>颐养四季 · 后台数据中心</h1>
 <div class="sub">实时持久化于 server/data.json · 刷新时间：<span id="stamp">%s</span> · 自动刷新：<span id="live" class="on">每 2 秒</span> · JSON 接口：<a href="/api/data">/api/data</a> · 联调测试：<button type="button" id="sim-reminder" class="simbtn">模拟家人端提醒吃药</button><span id="sim-result" class="simtip"></span></div>
 <div class="grid">
   <div class="kpi"><span>注册/登录账号</span><b id="kpi-users">%d</b></div>
@@ -1385,7 +1385,7 @@ def main():
     os.makedirs(PHOTO_DIR, exist_ok=True)
     server = Server((HOST, PORT), Handler)
     print('======================================================')
-    print(' 颐安后台服务器已启动  http://(本机IP):%d' % PORT)
+    print(' 颐养四季后台服务器已启动  http://(本机IP):%d' % PORT)
     print(' 后台数据看板: http://127.0.0.1:%d/  (多线程并发,看板每 2 秒自动刷新)' % PORT)
     print(' 药盒/报告OCR: POST /api/ocr/drug  &  /api/ocr/report')
     print(' 鉴权与周报:   POST /api/auth/login & /api/reports')

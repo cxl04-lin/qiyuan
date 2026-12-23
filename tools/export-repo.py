@@ -34,8 +34,9 @@ TOP = 'yian'                      # zip 里的顶层目录名
 WORKSPACE = '%P%'                 # 开发时的工作目录(整份不打包)
 
 # 整个目录都不要的(名字匹配,任何一层)
+# (.venv / venv:按 README 在工程根目录建的虚拟环境(取血压计密钥那一步),几千个文件,和 .gitignore 一样不带)
 SKIP_DIRS = {'.git', '.idea', '.hvigor', '.sign', '.ohos', '.workbuddy', '.cxx', '.preview', '.zcode', '.vscode',
-             'backup', 'dist', 'build', 'oh_modules', 'node_modules', '__pycache__', WORKSPACE}
+             'backup', 'dist', 'build', 'oh_modules', 'node_modules', '__pycache__', '.venv', 'venv', WORKSPACE}
 # 只在某个位置才不要的目录、文件(相对工程根;一律用正斜杠写,和下面 rel() 的写法对得上)
 SKIP_REL_DIRS = {'server/photos', 'server/backup', 'server/logs'}
 # 默认不打包、加 --with-design 才带上的目录(和源码无关的大东西)

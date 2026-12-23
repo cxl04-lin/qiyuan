@@ -1,6 +1,6 @@
 // 这一份是从开发工作目录同步来的副本,由 tools/sync-tests.cjs 生成;路径按 tests/_proj.cjs 自己找。
 // 用法: node tools/tests/dose-test.cjs
-// Logic test for the per-dose ("一顿") medication code in Store.ets / FormSync.ets of the 颐安守护 app.
+// Logic test for the per-dose ("一顿") medication code in Store.ets / FormSync.ets of the 颐养四季 app.
 // Runs on the PC without a phone: the .ets files are transpiled with DevEco's bundled TypeScript and executed in Node
 // against a fake AppStorage, a controllable clock and no-op stand-ins for sync / speech / notification.
 // Usage: node test.cjs
